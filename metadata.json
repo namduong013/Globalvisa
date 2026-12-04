@@ -1,0 +1,6 @@
+{
+  "name": "GlobalVisa — Dịch vụ Visa Trọn Gói cho Công Dân Việt Nam",
+  "description": "Dịch vụ tư vấn và xử lý hồ sơ visa trọn gói đi Mỹ, Canada, Úc, New Zealand, Anh và 29 nước Châu Âu Schengen dành riêng cho công dân Việt Nam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

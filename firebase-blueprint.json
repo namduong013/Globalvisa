@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "VisaProduct": {
+      "title": "VisaProduct",
+      "description": "Visa service package for Vietnamese passport holders traveling to one of the 34 supported developed countries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "originCountry": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "destinationCountry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "destinationCountryEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "region": {
+          "type": "string",
+          "enum": ["Châu Mỹ", "Châu Đại Dương", "Châu Âu - Anh", "Châu Âu - Schengen"]
+        },
+        "flagCode": { "type": "string", "minLength": 2, "maxLength": 8 },
+        "visaType": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "priceVnd": { "type": "number" },
+        "validity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "maxStay": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "processingTime": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "featured": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "requirements": { "type": "object" },
+        "faqs": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "originCountry",
+        "destinationCountry",
+        "region",
+        "flagCode",
+        "visaType",
+        "priceVnd",
+        "validity",
+        "maxStay",
+        "processingTime",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Vietnamese applicant profile linked to Firebase Auth UID or created by Admin CRM.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "uid": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "nationality": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "dob": { "type": "string", "maxLength": 20 },
+        "passportNumber": { "type": "string", "maxLength": 24 },
+        "passportExpiry": { "type": "string", "maxLength": 20 },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "fullName", "email", "nationality", "role", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Visa service order and document submission for a Vietnamese applicant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "trackingCode": { "type": "string", "minLength": 8, "maxLength": 32, "pattern": "^VISA-2026-[A-Z0-9]{4,8}$" },
+        "customerId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "originCountry": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "destinationCountry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "region": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "travelDate": { "type": "string", "maxLength": 24 },
+        "visaPurpose": { "type": "string", "enum": ["Du lịch", "Công tác", "Thăm thân"] },
+        "processingSpeed": { "type": "string", "enum": ["standard", "rush", "super_rush"] },
+        "basePriceVnd": { "type": "number" },
+        "speedFeeVnd": { "type": "number" },
+        "totalAmountVnd": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Pending Review", "Submitted to Gov", "Approved", "Action Required"]
+        },
+        "passportImageUrl": { "type": "string", "maxLength": 250000 },
+        "portraitImageUrl": { "type": "string", "maxLength": 250000 },
+        "photoCheckResult": { "type": "string", "maxLength": 600 },
+        "formData": { "type": "object" },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "trackingCode",
+        "customerId",
+        "userId",
+        "productId",
+        "originCountry",
+        "destinationCountry",
+        "region",
+        "visaPurpose",
+        "processingSpeed",
+        "basePriceVnd",
+        "speedFeeVnd",
+        "totalAmountVnd",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Visa approval guides, interview tips, and embassy policy updates for Vietnamese applicants.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "titleEn": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "excerptEn": { "type": "string", "maxLength": 400 },
+        "content": { "type": "string", "minLength": 20, "maxLength": 6000 },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "readMinutes": { "type": "number" },
+        "publishedDate": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "excerpt", "content", "readMinutes", "publishedDate", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Admin authorization record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/visa_products/{productId}": {
+      "schema": "VisaProduct",
+      "description": "Public catalog of the 34 supported visa destinations and fixed VND pricing."
+    },
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Customer PII profiles protected by owner and admin access controls."
+    },
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Visa applications and drafts belonging to a user or managed by admin."
+    },
+    "/articles/{articleId}": {
+      "schema": "Article",
+      "description": "Editorial visa guides and approval rate insights."
+    },
+    "/admins/{uid}": {
+      "schema": "AdminRecord",
+      "description": "Trusted admin lookup table."
+    }
+  }
+}

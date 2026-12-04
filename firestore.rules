@@ -1,0 +1,259 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'duong.nam@m.tugo.com.vn'
+      );
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidVisaProduct(data) {
+      return data.keys().hasAll([
+          'id', 'originCountry', 'destinationCountry', 'region', 'flagCode',
+          'visaType', 'priceVnd', 'validity', 'maxStay', 'processingTime', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'originCountry', 'destinationCountry', 'destinationCountryEn', 'region',
+          'flagCode', 'visaType', 'priceVnd', 'validity', 'maxStay', 'processingTime',
+          'featured', 'imageUrl', 'requirements', 'faqs', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 2 && data.id.size() <= 64 &&
+        data.originCountry == 'Việt Nam' &&
+        data.destinationCountry is string && data.destinationCountry.size() >= 2 && data.destinationCountry.size() <= 80 &&
+        (!('destinationCountryEn' in data) || (data.destinationCountryEn is string && data.destinationCountryEn.size() <= 80)) &&
+        data.region in ['Châu Mỹ', 'Châu Đại Dương', 'Châu Âu - Anh', 'Châu Âu - Schengen'] &&
+        data.flagCode is string && data.flagCode.size() >= 2 && data.flagCode.size() <= 8 &&
+        data.visaType is string && data.visaType.size() >= 3 && data.visaType.size() <= 140 &&
+        data.priceVnd is number && data.priceVnd in [7000000, 8000000, 11000000] &&
+        data.validity is string && data.validity.size() >= 2 && data.validity.size() <= 80 &&
+        data.maxStay is string && data.maxStay.size() >= 2 && data.maxStay.size() <= 80 &&
+        data.processingTime is string && data.processingTime.size() >= 2 && data.processingTime.size() <= 80 &&
+        (!('featured' in data) || data.featured is bool) &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 300)) &&
+        (!('requirements' in data) || data.requirements is map) &&
+        (!('faqs' in data) || (data.faqs is list && data.faqs.size() <= 20)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+          'id', 'uid', 'fullName', 'email', 'nationality', 'role', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'uid', 'fullName', 'email', 'phone', 'nationality', 'dob',
+          'passportNumber', 'passportExpiry', 'role', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 3 && data.id.size() <= 128 &&
+        data.uid is string && data.uid.size() >= 3 && data.uid.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        data.nationality == 'Việt Nam' &&
+        (!('dob' in data) || (data.dob is string && data.dob.size() <= 20)) &&
+        (!('passportNumber' in data) || (data.passportNumber is string && data.passportNumber.size() <= 24)) &&
+        (!('passportExpiry' in data) || (data.passportExpiry is string && data.passportExpiry.size() <= 20)) &&
+        data.role in ['customer', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+          'id', 'trackingCode', 'customerId', 'userId', 'productId', 'originCountry',
+          'destinationCountry', 'region', 'visaPurpose', 'processingSpeed',
+          'basePriceVnd', 'speedFeeVnd', 'totalAmountVnd', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'trackingCode', 'customerId', 'userId', 'productId', 'originCountry',
+          'destinationCountry', 'region', 'travelDate', 'visaPurpose', 'processingSpeed',
+          'basePriceVnd', 'speedFeeVnd', 'totalAmountVnd', 'status', 'passportImageUrl',
+          'portraitImageUrl', 'photoCheckResult', 'formData', 'paymentMethod', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 3 && data.id.size() <= 128 &&
+        data.trackingCode is string && data.trackingCode.size() >= 8 && data.trackingCode.size() <= 32 &&
+        data.trackingCode.matches('^VISA-2026-[A-Z0-9]{4,8}$') &&
+        data.customerId is string && data.customerId.size() >= 3 && data.customerId.size() <= 128 &&
+        data.userId is string && data.userId.size() >= 3 && data.userId.size() <= 128 &&
+        data.productId is string && data.productId.size() >= 2 && data.productId.size() <= 64 &&
+        data.originCountry == 'Việt Nam' &&
+        data.destinationCountry is string && data.destinationCountry.size() >= 2 && data.destinationCountry.size() <= 80 &&
+        data.region is string && data.region.size() >= 2 && data.region.size() <= 40 &&
+        (!('travelDate' in data) || (data.travelDate is string && data.travelDate.size() <= 24)) &&
+        data.visaPurpose in ['Du lịch', 'Công tác', 'Thăm thân'] &&
+        data.processingSpeed in ['standard', 'rush', 'super_rush'] &&
+        data.basePriceVnd is number && data.basePriceVnd in [7000000, 8000000, 11000000] &&
+        data.speedFeeVnd is number && data.speedFeeVnd in [0, 1500000, 3000000] &&
+        data.totalAmountVnd is number && data.totalAmountVnd == (data.basePriceVnd + data.speedFeeVnd) &&
+        data.status in ['Draft', 'Pending Review', 'Submitted to Gov', 'Approved', 'Action Required'] &&
+        (!('passportImageUrl' in data) || (data.passportImageUrl is string && data.passportImageUrl.size() <= 250000)) &&
+        (!('portraitImageUrl' in data) || (data.portraitImageUrl is string && data.portraitImageUrl.size() <= 250000)) &&
+        (!('photoCheckResult' in data) || (data.photoCheckResult is string && data.photoCheckResult.size() <= 600)) &&
+        (!('formData' in data) || data.formData is map) &&
+        (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 40)) &&
+        (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 1000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'excerpt', 'content', 'readMinutes', 'publishedDate', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'titleEn', 'category', 'excerpt', 'excerptEn',
+          'content', 'imageUrl', 'readMinutes', 'publishedDate', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() >= 2 && data.id.size() <= 80 &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 180 &&
+        (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 180)) &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 400 &&
+        (!('excerptEn' in data) || (data.excerptEn is string && data.excerptEn.size() <= 400)) &&
+        data.content is string && data.content.size() >= 20 && data.content.size() <= 6000 &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 300)) &&
+        data.readMinutes is number && data.readMinutes >= 1 && data.readMinutes <= 60 &&
+        data.publishedDate is string && data.publishedDate.size() <= 30 &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /visa_products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidVisaProduct(incoming()) &&
+        incoming().id == productId && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(productId) && isValidVisaProduct(incoming()) &&
+        incoming().id == existing().id && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(articleId) && isValidArticle(incoming()) &&
+        incoming().id == articleId && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(articleId) && isValidArticle(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId) && (
+        isAdmin() || (
+          isVerifiedUser() && (
+            customerId == request.auth.uid ||
+            (resource != null && existing().uid == request.auth.uid)
+          )
+        )
+      );
+      allow list: if isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid);
+      allow create: if isValidId(customerId) && isValidCustomer(incoming()) &&
+        incoming().id == customerId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isVerifiedUser() &&
+            customerId == request.auth.uid &&
+            incoming().uid == request.auth.uid &&
+            incoming().role == 'customer'
+          )
+        );
+      allow update: if isValidId(customerId) && isValidCustomer(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().uid == existing().uid &&
+        incoming().nationality == existing().nationality &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isVerifiedUser() &&
+            existing().uid == request.auth.uid &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'email', 'phone', 'dob', 'passportNumber', 'passportExpiry', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(customerId);
+    }
+
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && (
+        isAdmin() || (isVerifiedUser() && resource != null && existing().userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+      allow create: if isValidId(applicationId) && isValidApplication(incoming()) &&
+        incoming().id == applicationId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (!exists(/databases/$(database)/documents/visa_products/us-b1-b2) || exists(/databases/$(database)/documents/visa_products/$(incoming().productId))) && (
+          isAdmin() || (
+            isVerifiedUser() &&
+            incoming().userId == request.auth.uid &&
+            incoming().customerId == request.auth.uid &&
+            incoming().status in ['Draft', 'Pending Review'] &&
+            (!('adminNotes' in incoming()) || incoming().adminNotes == '')
+          )
+        );
+      allow update: if isValidId(applicationId) && isValidApplication(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().trackingCode == existing().trackingCode &&
+        incoming().userId == existing().userId &&
+        incoming().customerId == existing().customerId &&
+        incoming().originCountry == existing().originCountry &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isVerifiedUser() &&
+            existing().userId == request.auth.uid &&
+            existing().status in ['Draft', 'Action Required'] &&
+            incoming().status in ['Draft', 'Pending Review'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'travelDate', 'visaPurpose', 'processingSpeed', 'speedFeeVnd',
+              'totalAmountVnd', 'status', 'passportImageUrl', 'portraitImageUrl',
+              'photoCheckResult', 'formData', 'paymentMethod', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isVerifiedUser() && uid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}
