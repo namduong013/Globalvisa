@@ -79,15 +79,15 @@ export function Navbar({
         <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-center gap-3 text-xs sm:text-[13px] font-bold">
           <span className="text-center">
             {isVi
-              ? 'Hồ sơ Visa trọn gói 34 quốc gia cho công dân Việt Nam — Chuẩn xác ngay lần đầu'
-              : 'All-inclusive Visa Filing across 34 Countries for Vietnamese Citizens'}
+              ? 'Ưu đãi 5% dịch vụ làm Visa trọn gói 34 quốc gia cho công dân Việt Nam — Tỷ lệ đậu 99%'
+              : 'Save 5% on All-Inclusive Visa Service across 34 Countries — 99% Approval Readiness'}
           </span>
           <button
             type="button"
             onClick={() => onNavigate('visas', 'all')}
             className="px-3.5 py-1 rounded-md bg-[#2D8EFF] hover:bg-[#1B77E5] text-white text-[11px] sm:text-xs font-extrabold tracking-wide uppercase transition-colors whitespace-nowrap shrink-0 shadow-xs"
           >
-            {isVi ? 'Xem bảng giá' : 'View Pricing'}
+            {isVi ? 'Nhận ưu đãi 5%' : 'Claim 5% Off'}
           </button>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function Navbar({
               }}
               className="hover:text-[#F16334] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:border-[#F16334]"
             >
-              {isVi ? 'Tin tức' : 'Guides'}
+              {isVi ? 'Cẩm nang Visa' : 'Visa Guides'}
             </button>
           </nav>
 

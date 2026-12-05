@@ -290,12 +290,12 @@ export function ApplicationFunnel({
             >
               <div>
                 <h1 className="text-xl font-extrabold text-[#141517]">
-                  {isVi ? 'Đăng ký tư vấn & làm Visa trọn gói' : 'Quick Visa Registration'}
+                  {isVi ? 'Đăng ký tư vấn chuyên sâu & Nhận ưu đãi 5%' : 'Quick Visa Registration — 5% Off'}
                 </h1>
                 <p className="text-xs text-slate-500 mt-1">
                   {isVi
-                    ? 'Chỉ cần nhập Họ tên và Số điện thoại để tiếp tục sang bước thanh toán.'
-                    : 'Simply enter your full name and phone number to proceed to payment.'}
+                    ? 'Chỉ cần để lại Họ tên và Số điện thoại để chuyên viên thẩm định hồ sơ miễn phí và giữ ưu đãi 5% cho bạn.'
+                    : 'Simply enter your full name and phone number to reserve your 5% offer and proceed.'}
                 </p>
               </div>
 
@@ -386,8 +386,8 @@ export function ApplicationFunnel({
                         ? 'Đang chuyển...'
                         : 'Saving...'
                       : isVi
-                        ? 'Tiếp tục thanh toán'
-                        : 'Continue to Payment'}
+                        ? 'Tiếp tục & Giữ ưu đãi 5%'
+                        : 'Continue & Claim 5% Off'}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>

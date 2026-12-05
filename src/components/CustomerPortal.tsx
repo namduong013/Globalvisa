@@ -171,7 +171,7 @@ export function CustomerPortal({
             onClick={onExploreVisas}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F16334] hover:bg-[#D95226] text-white text-sm font-semibold"
           >
-            <span>{isVi ? 'Khám phá 34 quốc gia' : 'Explore 34 Countries'}</span>
+            <span>{isVi ? 'Khám phá & nhận 5% ưu đãi' : 'Explore & Claim 5% Off'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

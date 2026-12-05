@@ -52,18 +52,18 @@ export function HeroSection({
             <div>
               <p className="text-xs font-semibold tracking-wide text-[#FF7D52] mb-3">
                 {isVi
-                  ? 'Dịch vụ Visa chuyên biệt cho công dân mang hộ chiếu Việt Nam · 34 điểm đến phát triển'
+                  ? 'Dịch vụ làm Visa chuyên biệt cho hộ chiếu Việt Nam · Trọn gói 34 quốc gia phát triển'
                   : 'Dedicated Visa Concierge for Vietnamese Citizens · 34 Developed Destinations'}
               </p>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white leading-[1.18] tracking-tight text-balance">
                 {isVi ? (
                   <>
-                    Xin Visa{' '}
+                    Dịch vụ làm Visa{' '}
                     <span className="bg-gradient-to-t from-[#F16334] to-[#F16334] bg-[length:100%_6px] bg-no-repeat bg-[position:0_94%] pb-0.5">
                       Mỹ, Canada, Úc, Anh & 29 nước Châu Âu
                     </span>{' '}
-                    trọn gói — Chuẩn xác ngay lần đầu
+                    trọn gói — Đậu ngay lần đầu
                   </>
                 ) : (
                   <>
@@ -78,15 +78,15 @@ export function HeroSection({
 
               <p className="mt-4 text-base text-slate-300 leading-relaxed max-w-2xl">
                 {isVi
-                  ? 'Chuyên viên GlobalVisa trực tiếp tối ưu hồ sơ tài chính, dịch thuật công chứng, khai đơn lãnh sự chuẩn xác, luyện phỏng vấn 1-1 và đặt lịch sinh trắc học cho 34 quốc gia.'
+                  ? 'Đội ngũ chuyên viên GlobalVisa trực tiếp tối ưu hồ sơ tài chính, dịch thuật công chứng, khai đơn lãnh sự chuẩn xác, luyện phỏng vấn 1-1 và đặt lịch sinh trắc học sớm nhất.'
                   : 'Our specialists optimize financial files, handle certified translations, prepare embassy forms, run 1-on-1 mock interviews, and schedule biometrics across 34 countries.'}
               </p>
 
               {/* Quick Destination Selector Box */}
               <div className="mt-7 bg-[#1D1F24] border border-[#2A2D34] rounded-2xl p-4 sm:p-5">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)_auto] gap-3 items-end">
                   {/* Locked Passport Field */}
-                  <div className="sm:col-span-3">
+                  <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                       {isVi ? 'Hộ chiếu' : 'Passport'}
                     </label>
@@ -97,7 +97,7 @@ export function HeroSection({
                   </div>
 
                   {/* Destination Dropdown with Search */}
-                  <div className="sm:col-span-5 relative">
+                  <div className="relative min-w-0">
                     <label
                       htmlFor="hero-destination-trigger"
                       className="block text-xs font-semibold text-slate-300 mb-1.5"
@@ -217,13 +217,13 @@ export function HeroSection({
                   </div>
 
                   {/* Primary CTA */}
-                  <div className="sm:col-span-4">
+                  <div>
                     <button
                       type="button"
                       onClick={() => selectedProduct && onSelectDestination(selectedProduct)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F16334] hover:bg-[#D95226] text-white text-sm font-bold transition-colors whitespace-nowrap"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F16334] hover:bg-[#D95226] text-white text-[13px] font-bold transition-colors whitespace-nowrap"
                     >
-                      <span>{isVi ? 'Xem thủ tục & Đăng ký' : 'View & Apply'}</span>
+                      <span>{isVi ? 'Tư vấn và nhận 5% ưu đãi' : 'Get Advice & 5% Off'}</span>
                       <ArrowRight className="w-4 h-4 shrink-0" />
                     </button>
                   </div>
@@ -245,19 +245,19 @@ export function HeroSection({
               <div>
                 <div className="text-2xl font-extrabold text-[#FF7D52] font-mono-num">99%</div>
                 <div className="text-xs text-slate-300 mt-0.5">
-                  {isVi ? 'Tỷ lệ hồ sơ hoàn thiện đạt chuẩn' : 'Compliant dossier rate'}
+                  {isVi ? 'Tỷ lệ hồ sơ hoàn thiện đạt chuẩn cao' : 'Compliant dossier rate'}
                 </div>
               </div>
               <div>
                 <div className="text-2xl font-extrabold text-white font-mono-num">24/7</div>
                 <div className="text-xs text-slate-300 mt-0.5">
-                  {isVi ? 'Chuyên viên hỗ trợ 1-1' : '1-on-1 specialist support'}
+                  {isVi ? 'Chuyên viên kèm cặp hồ sơ 1-1' : '1-on-1 specialist support'}
                 </div>
               </div>
               <div>
                 <div className="text-2xl font-extrabold text-[#FF7D52] font-mono-num">76.000+</div>
                 <div className="text-xs text-slate-300 mt-0.5">
-                  {isVi ? 'Khách hàng Việt Nam tin tưởng' : 'Vietnamese applicants served'}
+                  {isVi ? 'Khách hàng Việt Nam đậu visa thành công' : 'Vietnamese applicants served'}
                 </div>
               </div>
             </div>
@@ -267,18 +267,20 @@ export function HeroSection({
           <div className="lg:col-span-5 relative rounded-2xl overflow-hidden border border-[#2A2D34] min-h-[280px] lg:min-h-[420px] bg-[#1D1F24]">
             <img
               src="/src/assets/images/hero_global_visa_1796398621992.jpg"
-              alt="Hồ sơ visa quốc tế và hộ chiếu Việt Nam chuẩn bị tại phòng chờ sân bay"
+              alt="Dịch vụ làm hồ sơ visa quốc tế và hộ chiếu Việt Nam chuẩn bị tại phòng chờ sân bay"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover opacity-90"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#141517] via-[#141517]/35 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
               <div className="text-xs font-semibold text-[#FF7D52] mb-1">
-                {isVi ? 'Trọn gói minh bạch · Không phát sinh chi phí ẩn' : 'All-inclusive VND pricing'}
+                {isVi
+                  ? 'Báo giá trọn gói minh bạch · Ưu đãi 5% cho hồ sơ đăng ký sớm'
+                  : 'All-inclusive VND pricing · 5% early booking discount'}
               </div>
               <div className="text-lg font-bold leading-snug">
                 {isVi
-                  ? 'Từ Mỹ, Canada, Úc, New Zealand, Anh đến trọn khối 29 nước Châu Âu Schengen'
+                  ? 'Đồng hành trọn gói từ Mỹ, Canada, Úc, New Zealand, Anh đến khối 29 nước Châu Âu Schengen'
                   : 'From US, Canada, Australia, New Zealand, UK to all 29 Schengen countries'}
               </div>
             </div>

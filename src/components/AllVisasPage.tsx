@@ -45,13 +45,13 @@ export function AllVisasPage({
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
               {isVi
-                ? 'Danh mục 34 Quốc gia & Bảng giá Visa trọn gói'
+                ? 'Dịch vụ làm Visa 34 Quốc gia & Bảng giá trọn gói 2026'
                 : 'All 34 Supported Visa Destinations'}
             </h1>
             <p className="text-sm text-slate-600 mt-1">
               {isVi
-                ? 'Áp dụng cố định cho hộ chiếu Việt Nam · Niêm yết trọn gói bằng VNĐ'
-                : 'Exclusive for Vietnamese passport holders · Fixed VND rates'}
+                ? 'Áp dụng cho công dân Việt Nam · Chi phí trọn gói minh bạch bằng VNĐ · Tặng ưu đãi 5% khi đăng ký tư vấn'
+                : 'Exclusive for Vietnamese passport holders · Fixed VND rates · 5% consultation offer'}
             </p>
           </div>
 
@@ -159,10 +159,10 @@ export function AllVisasPage({
                 <button
                   type="button"
                   onClick={() => onSelectProduct(product)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141517] hover:bg-[#F16334] text-white text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#141517] hover:bg-[#F16334] text-white text-xs font-semibold transition-colors whitespace-nowrap"
                 >
-                  <span>{isVi ? 'Xem chi tiết & Đăng ký' : 'Details & Apply'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>{isVi ? 'Khám phá & nhận 5% ưu đãi' : 'Explore & Claim 5% Off'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </button>
               </div>
             </div>

@@ -67,7 +67,7 @@ export function ProductDetailPage({
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
               {isVi
-                ? `Dịch vụ Visa ${product.destinationCountry} trọn gói`
+                ? `Dịch vụ làm Visa ${product.destinationCountry} trọn gói — Tỷ lệ đậu cao`
                 : `${product.destinationCountryEn} Visa Concierge Service`}
             </h1>
             <p className="text-sm text-slate-700 mt-2">{product.visaType}</p>
@@ -101,12 +101,12 @@ export function ProductDetailPage({
           <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
             <h2 className="text-xl font-bold text-[#141517] mb-1">
               {isVi
-                ? 'Danh mục hồ sơ cần chuẩn bị'
+                ? `Bộ hồ sơ xin Visa ${product.destinationCountry} cần chuẩn bị`
                 : 'Required Document Checklist'}
             </h2>
             <p className="text-xs text-slate-500 mb-6">
               {isVi
-                ? 'Chuyên viên GlobalVisa sẽ rà soát, dịch thuật công chứng và tối ưu toàn bộ 4 nhóm hồ sơ dưới đây.'
+                ? 'Chuyên viên GlobalVisa trực tiếp thẩm định, dịch thuật công chứng và tối ưu toàn bộ 4 nhóm giấy tờ giúp tăng tối đa tỷ lệ đậu visa.'
                 : 'Our specialists review, translate, and optimize all 4 document groups below.'}
             </p>
 
@@ -184,25 +184,25 @@ export function ProductDetailPage({
             <div className="py-4 space-y-2 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#D44A1E] shrink-0" />
-                <span>{isVi ? 'Tự động lưu nháp khi điền Bước 1' : 'Auto-saves draft at Step 1'}</span>
+                <span>{isVi ? 'Đăng ký nhanh chỉ với Họ tên & Số điện thoại' : 'Quick start with name & phone'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#D44A1E] shrink-0" />
-                <span>{isVi ? 'Kiểm tra ảnh hộ chiếu & ảnh thẻ AI' : 'AI Passport & Portrait check'}</span>
+                <span>{isVi ? 'Thẩm định điều kiện hồ sơ & tư vấn miễn phí 1-1' : 'Free 1-on-1 profile review'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#D44A1E] shrink-0" />
-                <span>{isVi ? 'Theo dõi tiến độ realtime 24/7' : 'Realtime status portal'}</span>
+                <span>{isVi ? 'Áp dụng ưu đãi 5% khi đăng ký tư vấn hôm nay' : '5% consultation offer applied today'}</span>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => onStartApply(product)}
-              className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F16334] hover:bg-[#D95226] text-white text-sm font-bold transition-colors"
+              className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F16334] hover:bg-[#D95226] text-white text-sm font-bold transition-colors whitespace-nowrap"
             >
-              <span>{isVi ? 'Đăng ký làm hồ sơ ngay' : 'Start Application Now'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{isVi ? 'Tư vấn và nhận 5% ưu đãi' : 'Get Advice & 5% Off'}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </div>

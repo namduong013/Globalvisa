@@ -90,12 +90,12 @@ export function HomeSections({
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
               {isVi
-                ? 'Bảng giá trọn gói & Tuyến Visa nổi bật'
+                ? 'Dịch vụ làm Visa nổi bật & Bảng giá trọn gói 2026'
                 : 'Fixed All-Inclusive Pricing & Top Destinations'}
             </h2>
             <p className="text-sm text-slate-600 mt-1.5">
               {isVi
-                ? 'Niêm yết trọn gói bằng VNĐ cho công dân Việt Nam. Đầy đủ 5 quốc gia lớn và cụm 29 nước Châu Âu Schengen.'
+                ? 'Báo giá trọn gói minh bạch bằng VNĐ dành riêng cho người Việt. Hỗ trợ toàn diện 5 cường quốc lớn và khối 29 nước Châu Âu Schengen.'
                 : 'Transparent VND pricing for Vietnamese citizens across 5 major countries and 29 Schengen states.'}
             </p>
           </div>
@@ -104,7 +104,7 @@ export function HomeSections({
             onClick={() => onOpenAllVisas('all')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D44A1E] hover:text-[#F16334] whitespace-nowrap shrink-0"
           >
-            <span>{isVi ? 'Xem tất cả 34 quốc gia' : 'View all 34 countries'}</span>
+            <span>{isVi ? 'Khám phá tất cả 34 quốc gia' : 'Explore all 34 countries'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -154,9 +154,9 @@ export function HomeSections({
                   <button
                     type="button"
                     onClick={() => onSelectProduct(product)}
-                    className="px-4 py-2 rounded-xl bg-[#141517] hover:bg-[#F16334] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                    className="px-3.5 py-2 rounded-xl bg-[#141517] hover:bg-[#F16334] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                   >
-                    {isVi ? 'Xem & Đăng ký' : 'View & Apply'}
+                    {isVi ? 'Khám phá & nhận 5% ưu đãi' : 'Explore & Claim 5% Off'}
                   </button>
                 </div>
               </div>
@@ -205,7 +205,7 @@ export function HomeSections({
                   type="button"
                   onClick={() => setSchengenExpanded((v) => !v)}
                   aria-expanded={schengenExpanded}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#F16334] hover:bg-[#D95226] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#F16334] hover:bg-[#D95226] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>
                     {schengenExpanded
@@ -213,8 +213,8 @@ export function HomeSections({
                         ? 'Thu gọn 29 nước'
                         : 'Hide 29 countries'
                       : isVi
-                        ? 'Mở 29 nước'
-                        : 'Show 29 countries'}
+                        ? 'Khám phá 29 nước'
+                        : 'Explore 29 countries'}
                   </span>
                   {schengenExpanded ? (
                     <ChevronUp className="w-4 h-4" />
@@ -237,13 +237,13 @@ export function HomeSections({
               <div>
                 <h3 className="text-lg font-bold text-[#141517]">
                   {isVi
-                    ? 'Danh sách đầy đủ 29 nước Châu Âu khối Schengen — Đồng giá 7.000.000 ₫'
+                    ? 'Danh sách 29 nước Châu Âu khối Schengen — Đồng giá 7.000.000 ₫'
                     : 'Complete 29 Schengen Countries — Flat 7,000,000 VND'}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {isVi
-                    ? 'Chọn quốc gia lưu trú chính trong hành trình để xem checklist hồ sơ chi tiết'
-                    : 'Select your main destination country to inspect document checklists'}
+                    ? 'Chọn quốc gia lưu trú chính để xem bộ hồ sơ chuẩn & nhận ưu đãi 5% trọn gói'
+                    : 'Select your main destination country to inspect document checklists & 5% offer'}
                 </p>
               </div>
               <button
@@ -251,7 +251,7 @@ export function HomeSections({
                 onClick={() => onOpenAllVisas('schengen')}
                 className="text-xs font-semibold text-[#D44A1E] hover:underline whitespace-nowrap"
               >
-                {isVi ? 'Mở bộ lọc đầy đủ →' : 'Open full directory →'}
+                {isVi ? 'Khám phá toàn bộ 29 nước →' : 'Open full directory →'}
               </button>
             </div>
 
@@ -283,12 +283,12 @@ export function HomeSections({
             <div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
                 {isVi
-                  ? 'Khách hàng Việt Nam đã đậu Visa cùng GlobalVisa'
+                  ? 'Hơn 76.000 khách hàng Việt Nam đã đậu Visa cùng GlobalVisa'
                   : 'Verified Visa Approvals from Vietnamese Travelers'}
               </h2>
               <p className="text-sm text-slate-600 mt-1">
                 {isVi
-                  ? 'Đánh giá thực tế từ khách hàng hoàn tất hồ sơ tại Hà Nội, Đà Nẵng và TP.HCM.'
+                  ? 'Phản hồi thực tế từ khách hàng hoàn tất hồ sơ visa Mỹ, Úc, Canada, Anh và Schengen tại Hà Nội, Đà Nẵng và TP.HCM.'
                   : 'Real outcomes from applicants across Hanoi, Da Nang, and Ho Chi Minh City.'}
               </p>
             </div>
@@ -334,12 +334,12 @@ export function HomeSections({
         <div className="max-w-2xl mb-8">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
             {isVi
-              ? 'Tự làm hồ sơ vs Dịch vụ trọn gói tại GlobalVisa'
+              ? 'Vì sao 99% khách hàng chọn dịch vụ Visa trọn gói tại GlobalVisa?'
               : 'DIY Application vs GlobalVisa All-Inclusive Service'}
           </h2>
           <p className="text-sm text-slate-600 mt-1.5">
             {isVi
-              ? 'Tránh rủi ro sai sót DS-160, thiếu giải trình tài chính hoặc lỡ lịch hẹn sinh trắc học.'
+              ? 'Loại bỏ rủi ro trượt visa do sai sót khai đơn DS-160, thiếu giải trình tài chính hoặc trễ lịch hẹn sinh trắc học.'
               : 'Eliminate DS-160 errors, weak financial narratives, and biometrics delays.'}
           </p>
         </div>
@@ -349,8 +349,8 @@ export function HomeSections({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#F5F6F8] border-b border-slate-200 text-xs font-bold text-slate-700">
-                  <th className="py-4 px-5 w-1/3">{isVi ? 'Hạng mục' : 'Criteria'}</th>
-                  <th className="py-4 px-5 w-1/3">{isVi ? 'Tự làm hồ sơ & khai đơn' : 'Self-Filing (DIY)'}</th>
+                  <th className="py-4 px-5 w-1/3">{isVi ? 'Tiêu chí hồ sơ' : 'Criteria'}</th>
+                  <th className="py-4 px-5 w-1/3">{isVi ? 'Tự chuẩn bị & khai đơn' : 'Self-Filing (DIY)'}</th>
                   <th className="py-4 px-5 w-1/3 text-[#D44A1E] bg-[#FFF3EE]">
                     {isVi ? 'Dịch vụ trọn gói GlobalVisa' : 'GlobalVisa Concierge'}
                   </th>
@@ -385,11 +385,11 @@ export function HomeSections({
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-10">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {isVi ? 'Quy trình xin Visa 3 bước tinh gọn' : '3-Step Visa Concierge Process'}
+              {isVi ? 'Quy trình làm Visa trọn gói 3 bước tinh gọn' : '3-Step Visa Concierge Process'}
             </h2>
             <p className="text-sm text-slate-300 mt-1.5">
               {isVi
-                ? 'Theo dõi từng trạng thái hồ sơ trực tiếp theo thời gian thực trên Cổng Khách hàng.'
+                ? 'Kiểm soát tiến độ hồ sơ minh bạch theo thời gian thực ngay trên Cổng Khách hàng.'
                 : 'Track every dossier milestone in real time from your Customer Portal.'}
             </p>
           </div>
@@ -398,23 +398,23 @@ export function HomeSections({
             <div className="bg-[#1D1F24] border border-[#2A2D34] rounded-2xl p-6">
               <div className="text-xs font-mono-num font-bold text-[#FF7D52] mb-2">01</div>
               <h3 className="text-lg font-bold mb-2">
-                {isVi ? 'Chọn nước & Kiểm tra hồ sơ' : 'Choose Destination & Checklist'}
+                {isVi ? 'Chọn quốc gia & Nhận tư vấn 1-1' : 'Choose Destination & Checklist'}
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 {isVi
-                  ? 'Chọn 1 trong 34 quốc gia với bảng giá VNĐ cố định, điền thông tin cơ bản và kiểm tra ảnh hộ chiếu bằng AI.'
-                  : 'Select from 34 destinations with fixed VND pricing, enter trip details, and verify photos with AI.'}
+                  ? 'Chọn 1 trong 34 điểm đến với giá niêm yết VNĐ cố định, thẩm định điểm mạnh – điểm yếu hồ sơ miễn phí và giữ ưu đãi 5%.'
+                  : 'Select from 34 destinations with fixed VND pricing, enter trip details, and claim 5% off.'}
               </p>
             </div>
 
             <div className="bg-[#1D1F24] border border-[#2A2D34] rounded-2xl p-6">
               <div className="text-xs font-mono-num font-bold text-[#FF7D52] mb-2">02</div>
               <h3 className="text-lg font-bold mb-2">
-                {isVi ? 'Gửi thông tin & Chuyên viên tối ưu' : 'Specialist Review & Optimization'}
+                {isVi ? 'Tối ưu hồ sơ & Khai đơn lãnh sự chuẩn xác' : 'Specialist Review & Optimization'}
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 {isVi
-                  ? 'Chuyên viên dịch thuật công chứng, khai chuẩn tờ khai lãnh sự, hoàn thiện thư giải trình và luyện phỏng vấn 1-1.'
+                  ? 'Chuyên viên dịch thuật công chứng, khai chuẩn tờ khai lãnh sự, viết thư giải trình cá nhân hóa và luyện phỏng vấn 1-1.'
                   : 'Specialists translate documents, file embassy forms accurately, craft cover letters, and coach interviews.'}
               </p>
             </div>
@@ -422,11 +422,11 @@ export function HomeSections({
             <div className="bg-[#1D1F24] border border-[#2A2D34] rounded-2xl p-6">
               <div className="text-xs font-mono-num font-bold text-[#FF7D52] mb-2">03</div>
               <h3 className="text-lg font-bold mb-2">
-                {isVi ? 'Đặt lịch hẹn & Nhận kết quả Visa' : 'Appointment & Visa Delivery'}
+                {isVi ? 'Đặt lịch hẹn sớm nhất & Nhận kết quả Visa' : 'Appointment & Visa Delivery'}
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 {isVi
-                  ? 'Đặt lịch phỏng vấn hoặc lấy sinh trắc học VFS/TLS theo khung giờ thuận tiện và nhận thẻ kết quả Visa.'
+                  ? 'Hỗ trợ săn lịch phỏng vấn Đại sứ quán hoặc sinh trắc học VFS/TLS theo khung giờ thuận tiện và đồng hành đến khi nhận Visa.'
                   : 'Attend your embassy or VFS/TLS biometrics slot with full support and receive your approved visa.'}
               </p>
             </div>
@@ -439,11 +439,11 @@ export function HomeSections({
         <div className="flex items-end justify-between gap-4 mb-8">
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
-              {isVi ? 'Kinh nghiệm & Tin tức xin Visa' : 'Visa Approval Guides & News'}
+              {isVi ? 'Cẩm nang xin Visa & Kinh nghiệm phỏng vấn thực chiến' : 'Visa Approval Guides & News'}
             </h2>
             <p className="text-sm text-slate-600 mt-1">
               {isVi
-                ? 'Cập nhật tỷ lệ đậu, kinh nghiệm phỏng vấn Mỹ và mẹo hồ sơ Schengen, Úc, Anh, Canada, New Zealand.'
+                ? 'Cập nhật tỷ lệ đậu mới nhất, bộ câu hỏi phỏng vấn Mỹ và bí quyết chuẩn bị hồ sơ Schengen, Úc, Anh, Canada, New Zealand.'
                 : 'Latest consular tips for US interviews, Schengen, Australia, UK, Canada, and New Zealand.'}
             </p>
           </div>
@@ -486,7 +486,7 @@ export function HomeSections({
                   onClick={() => setActiveArticle(art)}
                   className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#D44A1E] hover:underline"
                 >
-                  <span>{isVi ? 'Đọc bài viết' : 'Read guide'}</span>
+                  <span>{isVi ? 'Xem chi tiết hướng dẫn' : 'Read guide'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -539,7 +539,7 @@ export function HomeSections({
                 }}
                 className="px-4 py-2 rounded-xl bg-[#F16334] text-white text-xs font-semibold hover:bg-[#D95226]"
               >
-                {isVi ? 'Xem bảng giá 34 quốc gia' : 'View 34 Countries'}
+                {isVi ? 'Khám phá & nhận 5% ưu đãi' : 'Explore & Claim 5% Off'}
               </button>
             </div>
           </div>
