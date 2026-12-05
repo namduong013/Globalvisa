@@ -7,12 +7,14 @@ import { SocialLinks } from './SocialLinks';
 interface SiteFooterProps {
   language: Language;
   onOpenAllVisas: (region: RegionFilterKey) => void;
+  onOpenGuides: () => void;
   onOpenAdmin: () => void;
 }
 
 export function SiteFooter({
   language,
   onOpenAllVisas,
+  onOpenGuides,
   onOpenAdmin,
 }: SiteFooterProps) {
   const isVi = language === 'vi';
@@ -64,6 +66,16 @@ export function SiteFooter({
             >
               {isVi ? '29 nước Châu Âu Schengen' : '29 Schengen Countries'}
             </button>
+            <a
+              href="/cam-nang"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenGuides();
+              }}
+              className="hover:text-[#F16334] transition-colors whitespace-nowrap"
+            >
+              {isVi ? 'Cẩm nang Visa' : 'Visa Guides'}
+            </a>
           </div>
 
           <div className="flex items-center gap-3">

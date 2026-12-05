@@ -469,3 +469,30 @@ export async function uploadApplicantImageWithFallback(
     return compressedDataUrl;
   }
 }
+
+export async function saveArticleToFirestoreAdmin(article: VisaArticle): Promise<void> {
+  const safeId = article.id.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 80);
+  if (safeId.length < 2) return;
+  const path = `articles/${safeId}`;
+  try {
+    const artRef = doc(db, 'articles', safeId);
+    const snap = await getDoc(artRef);
+    if (snap.exists()) return;
+    await setDoc(artRef, {
+      id: safeId,
+      title: article.title.slice(0, 180),
+      titleEn: (article.titleEn || article.title).slice(0, 180),
+      category: article.category.slice(0, 60),
+      excerpt: article.excerpt.slice(0, 400),
+      excerptEn: (article.excerptEn || article.excerpt).slice(0, 400),
+      content: article.content.slice(0, 25000),
+      imageUrl: (article.imageUrl || '').slice(0, 300),
+      readMinutes: Math.max(1, Math.min(60, Number(article.readMinutes) || 6)),
+      publishedDate: article.publishedDate.slice(0, 30),
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+

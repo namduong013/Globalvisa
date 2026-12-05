@@ -6,6 +6,7 @@ import {
   Plus,
   Search,
   ShieldAlert,
+  Sparkles,
   X,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
@@ -45,6 +46,8 @@ interface AdminCrmDashboardProps {
     customer: CustomerProfile,
     application: VisaApplication
   ) => Promise<void>;
+  onGenerateSeoArticle: () => Promise<{ ok: boolean; message: string; articleSlug?: string }>;
+  onOpenArticleSlug: (slug: string) => void;
   onAdminSignOut: () => Promise<void>;
 }
 
@@ -58,6 +61,8 @@ export function AdminCrmDashboard({
   language,
   onUpdateApplication,
   onCreateManualRecord,
+  onGenerateSeoArticle,
+  onOpenArticleSlug,
   onAdminSignOut,
 }: AdminCrmDashboardProps) {
   const isVi = language === 'vi';
@@ -82,6 +87,10 @@ export function AdminCrmDashboard({
   const [manualTravelDate, setManualTravelDate] = useState('2026-09-20');
   const [manualSaving, setManualSaving] = useState(false);
   const [manualError, setManualError] = useState('');
+  const [generatingSeo, setGeneratingSeo] = useState(false);
+  const [seoNotice, setSeoNotice] = useState<{ ok: boolean; message: string; slug?: string } | null>(
+    null
+  );
 
   const metrics = useMemo(
     () => computeCrmMetrics(customers, applications),
@@ -231,6 +240,36 @@ export function AdminCrmDashboard({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            disabled={generatingSeo}
+            onClick={async () => {
+              setGeneratingSeo(true);
+              setSeoNotice(null);
+              try {
+                const res = await onGenerateSeoArticle();
+                setSeoNotice({
+                  ok: res.ok,
+                  message: res.message,
+                  slug: res.articleSlug,
+                });
+              } finally {
+                setGeneratingSeo(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#F16334]/40 bg-[#FFF5F1] hover:bg-[#FFE9E0] disabled:opacity-60 text-xs font-semibold text-[#D44A1E]"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>
+              {generatingSeo
+                ? isVi
+                  ? 'Đang tạo bài SEO...'
+                  : 'Generating SEO...'
+                : isVi
+                  ? 'Đăng bài SEO AI ngay'
+                  : 'Publish SEO Article'}
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={() => void onAdminSignOut()}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
           >
@@ -255,6 +294,30 @@ export function AdminCrmDashboard({
           </button>
         </div>
       </div>
+
+      {seoNotice && (
+        <div
+          className={`mb-5 px-4 py-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-3 ${
+            seoNotice.ok
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-rose-50 border-rose-200 text-rose-900'
+          }`}
+        >
+          <span>{seoNotice.message}</span>
+          {seoNotice.slug && (
+            <a
+              href={`/cam-nang/${encodeURIComponent(seoNotice.slug)}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenArticleSlug(seoNotice.slug!);
+              }}
+              className="font-bold text-[#D44A1E] hover:underline"
+            >
+              {isVi ? 'Xem bài viết vừa đăng →' : 'View article →'}
+            </a>
+          )}
+        </div>
+      )}
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

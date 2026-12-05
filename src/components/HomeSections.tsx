@@ -4,7 +4,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Clock,
   FileText,
   Star,
   X,
@@ -19,6 +18,8 @@ interface HomeSectionsProps {
   language: Language;
   onSelectProduct: (product: VisaProduct) => void;
   onOpenAllVisas: (region: RegionFilterKey) => void;
+  onSelectArticle: (article: VisaArticle) => void;
+  onOpenGuidesIndex: () => void;
 }
 
 export function HomeSections({
@@ -27,10 +28,12 @@ export function HomeSections({
   language,
   onSelectProduct,
   onOpenAllVisas,
+  onSelectArticle,
+  onOpenGuidesIndex,
 }: HomeSectionsProps) {
   const isVi = language === 'vi';
   const [schengenExpanded, setSchengenExpanded] = useState(false);
-  const [activeArticle, setActiveArticle] = useState<VisaArticle | null>(null);
+  const latestArticles = articles.slice(0, 4);
 
   const majorFive = products.filter((p) => p.region !== 'Châu Âu - Schengen');
   const schengen29 = products.filter((p) => p.region === 'Châu Âu - Schengen');
@@ -436,7 +439,7 @@ export function HomeSections({
 
       {/* 5. Articles / Guides */}
       <section id="articles-section" className="max-w-[1380px] mx-auto px-4 sm:px-6 py-14">
-        <div className="flex items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
               {isVi ? 'Cẩm nang xin Visa & Kinh nghiệm phỏng vấn thực chiến' : 'Visa Approval Guides & News'}
@@ -447,104 +450,85 @@ export function HomeSections({
                 : 'Latest consular tips for US interviews, Schengen, Australia, UK, Canada, and New Zealand.'}
             </p>
           </div>
+          <a
+            href="/cam-nang"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenGuidesIndex();
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-[#F16334] text-xs font-bold text-[#141517] whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>
+              {isVi ? `Xem tất cả cẩm nang (${articles.length})` : `All Visa Guides (${articles.length})`}
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#D44A1E]" />
+          </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {articles.map((art) => (
+          {latestArticles.map((art) => (
             <article
               key={art.id}
               className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col hover:border-[#F16334]/60 transition-colors"
             >
-              <div className="h-40 bg-slate-100 overflow-hidden">
+              <a
+                href={`/cam-nang/${encodeURIComponent(art.id)}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectArticle(art);
+                }}
+                className="block h-40 bg-slate-100 overflow-hidden"
+              >
                 {art.imageUrl ? (
                   <img
                     src={art.imageUrl}
                     alt={art.title}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-slate-400">
                     <FileText className="w-8 h-8" />
                   </div>
                 )}
-              </div>
+              </a>
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="text-xs text-slate-500 mb-2">
                     {art.category} · {art.publishedDate} · {art.readMinutes} {isVi ? 'phút đọc' : 'min read'}
                   </div>
                   <h3 className="text-base font-bold text-[#141517] leading-snug mb-2">
-                    {isVi ? art.title : art.titleEn}
+                    <a
+                      href={`/cam-nang/${encodeURIComponent(art.id)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectArticle(art);
+                      }}
+                      className="hover:text-[#D44A1E] transition-colors"
+                    >
+                      {isVi ? art.title : art.titleEn}
+                    </a>
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
                     {isVi ? art.excerpt : art.excerptEn}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveArticle(art)}
+                <a
+                  href={`/cam-nang/${encodeURIComponent(art.id)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectArticle(art);
+                  }}
                   className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#D44A1E] hover:underline"
                 >
                   <span>{isVi ? 'Xem chi tiết hướng dẫn' : 'Read guide'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </a>
               </div>
             </article>
           ))}
         </div>
       </section>
-
-      {/* Article Reader Modal */}
-      {activeArticle && (
-        <div
-          className="fixed inset-0 z-50 bg-[#141517]/65 backdrop-blur-xs flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 relative">
-            <button
-              type="button"
-              onClick={() => setActiveArticle(null)}
-              aria-label="Đóng bài viết"
-              className="absolute right-4 top-4 w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <div className="text-xs text-[#D44A1E] font-semibold mb-2">
-              {activeArticle.category} · {activeArticle.publishedDate} ·{' '}
-              <Clock className="w-3 h-3 inline mr-0.5" />
-              {activeArticle.readMinutes} phút đọc
-            </div>
-            <h3 className="text-xl sm:text-2xl font-extrabold text-[#141517] mb-4">
-              {isVi ? activeArticle.title : activeArticle.titleEn}
-            </h3>
-            {activeArticle.imageUrl && (
-              <img
-                src={activeArticle.imageUrl}
-                alt={activeArticle.title}
-                referrerPolicy="no-referrer"
-                className="w-full h-56 object-cover rounded-xl mb-5"
-              />
-            )}
-            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-              {activeArticle.content}
-            </p>
-            <div className="mt-6 pt-4 border-t border-slate-100 flex justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveArticle(null);
-                  onOpenAllVisas('all');
-                }}
-                className="px-4 py-2 rounded-xl bg-[#F16334] text-white text-xs font-semibold hover:bg-[#D95226]"
-              >
-                {isVi ? 'Khám phá & nhận 5% ưu đãi' : 'Explore & Claim 5% Off'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

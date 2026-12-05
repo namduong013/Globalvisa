@@ -13,6 +13,7 @@ import {
   checkAdminStatus,
   ensureCustomerProfile,
   saveApplicationToFirestore,
+  saveArticleToFirestoreAdmin,
   seedCatalogIfEmpty,
   subscribeAllApplicationsAdmin,
   subscribeAllCustomersAdmin,
@@ -28,6 +29,7 @@ import type {
   VisaProduct,
 } from './types/visa';
 import type { RegionFilterKey } from './utils/visaPricing';
+import { mergeAndSortArticles, parseAppPath } from './utils/seoArticles';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar, type ActivePage } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -36,6 +38,8 @@ import { AllVisasPage } from './components/AllVisasPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { ApplicationFunnel } from './components/ApplicationFunnel';
 import { CustomerPortal } from './components/CustomerPortal';
+import { GuidesIndexPage } from './components/GuidesIndexPage';
+import { ArticleDetailPage } from './components/ArticleDetailPage';
 import { AdminCrmDashboard } from './components/AdminCrmDashboard';
 import { AdminGate } from './components/AdminGate';
 import { AuthModal } from './components/AuthModal';
@@ -56,21 +60,29 @@ function loadLocal<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [language, setLanguage] = useState<Language>('vi');
-  const [activePage, setActivePage] = useState<ActivePage>(() => {
-    if (
-      typeof window !== 'undefined' &&
-      (window.location.pathname === '/admin' || window.location.hash === '#admin')
-    ) {
-      return 'admin';
+  const initialRoute = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { page: 'home' as ActivePage, articleSlug: undefined };
     }
-    return 'home';
-  });
+    if (window.location.hash === '#admin') {
+      return { page: 'admin' as ActivePage, articleSlug: undefined };
+    }
+    return parseAppPath(window.location.pathname);
+  }, []);
+
+  const [language, setLanguage] = useState<Language>('vi');
+  const [activePage, setActivePage] = useState<ActivePage>(initialRoute.page);
+  const [selectedArticleSlug, setSelectedArticleSlug] = useState<string | null>(
+    initialRoute.articleSlug ?? null
+  );
   const [regionFilter, setRegionFilter] = useState<RegionFilterKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [products, setProducts] = useState<VisaProduct[]>(VISA_CATALOG);
-  const [articles, setArticles] = useState<VisaArticle[]>(DEFAULT_ARTICLES);
+  const [articles, setArticles] = useState<VisaArticle[]>(() =>
+    mergeAndSortArticles(DEFAULT_ARTICLES)
+  );
+  const [serverArticles, setServerArticles] = useState<VisaArticle[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<VisaProduct>(VISA_CATALOG[0]);
   const [activeDraft, setActiveDraft] = useState<VisaApplication | null>(null);
 
@@ -121,7 +133,7 @@ export default function App() {
         }
         const seeded = await seedCatalogIfEmpty(hasCloudAdminRole);
         setProducts(seeded.products);
-        setArticles(seeded.articles);
+        setArticles((prev) => mergeAndSortArticles(prev, seeded.articles));
       } else {
         setCloudAdminFlag(false);
         setCloudUserApps([]);
@@ -129,10 +141,50 @@ export default function App() {
         setCloudAdminCustomers([]);
         const seeded = await seedCatalogIfEmpty(false);
         setProducts(seeded.products);
-        setArticles(seeded.articles);
+        setArticles((prev) => mergeAndSortArticles(prev, seeded.articles));
       }
     });
     return () => unsubscribeAuth();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadServerArticles = async () => {
+      try {
+        const res = await fetch('/api/articles');
+        if (!res.ok) return;
+        const data = (await res.json()) as { articles?: VisaArticle[] };
+        if (active && Array.isArray(data.articles)) {
+          setServerArticles(data.articles);
+          setArticles((prev) => mergeAndSortArticles(prev, data.articles || []));
+        }
+      } catch {
+        // Ignore transient offline errors
+      }
+    };
+    void loadServerArticles();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!cloudAdminConnected || serverArticles.length === 0) return;
+    const defaultIds = new Set(DEFAULT_ARTICLES.map((a) => a.id));
+    const toSync = serverArticles.filter((a) => !defaultIds.has(a.id)).slice(0, 10);
+    for (const art of toSync) {
+      void saveArticleToFirestoreAdmin(art).catch(() => undefined);
+    }
+  }, [cloudAdminConnected, serverArticles]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseAppPath(window.location.pathname);
+      setActivePage(parsed.page);
+      setSelectedArticleSlug(parsed.articleSlug ?? null);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
@@ -193,11 +245,58 @@ export default function App() {
     [portalApplications]
   );
 
+  const pushBrowserUrl = (nextPath: string) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+  };
+
+  const resetDefaultPageSeo = (page: ActivePage) => {
+    if (page !== 'article' && page !== 'guides') {
+      document.title = 'GlobalVisa — Dịch Vụ Làm Visa Trọn Gói 34 Quốc Gia Uy Tín';
+    } else if (page === 'guides') {
+      document.title = 'Cẩm nang Visa & Kinh nghiệm phỏng vấn 34 quốc gia | GlobalVisa';
+    }
+  };
+
   const handleNavigate = (page: ActivePage, region?: RegionFilterKey) => {
     if (region) setRegionFilter(region);
     setActivePage(page);
+    if (page === 'guides') {
+      setSelectedArticleSlug(null);
+      pushBrowserUrl('/cam-nang');
+    } else if (page === 'visas') {
+      pushBrowserUrl('/visas');
+    } else if (page === 'portal') {
+      pushBrowserUrl('/portal');
+    } else if (page === 'admin') {
+      pushBrowserUrl('/admin');
+    } else if (page === 'home') {
+      setSelectedArticleSlug(null);
+      pushBrowserUrl('/');
+    }
+    resetDefaultPageSeo(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleSelectArticle = (article: VisaArticle) => {
+    setSelectedArticleSlug(article.id);
+    setActivePage('article');
+    pushBrowserUrl(`/cam-nang/${encodeURIComponent(article.id)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenArticleSlug = (slug: string) => {
+    setSelectedArticleSlug(slug);
+    setActivePage('article');
+    pushBrowserUrl(`/cam-nang/${encodeURIComponent(slug)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const activeArticle = useMemo(() => {
+    if (!selectedArticleSlug) return articles[0] || DEFAULT_ARTICLES[0];
+    return articles.find((a) => a.id === selectedArticleSlug) || articles[0] || DEFAULT_ARTICLES[0];
+  }, [articles, selectedArticleSlug]);
 
   const handleSelectProduct = (product: VisaProduct) => {
     setSelectedProduct(product);
@@ -347,6 +446,54 @@ export default function App() {
     setActivePage('home');
   };
 
+  const handleAdminGenerateSeoArticle = async (): Promise<{
+    ok: boolean;
+    message: string;
+    articleSlug?: string;
+  }> => {
+    if (!adminToken) {
+      return { ok: false, message: 'Chưa xác thực phiên Admin CRM.' };
+    }
+    try {
+      const res = await fetch('/api/cron/daily-article', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ force: true }),
+      });
+      const data = (await res.json()) as {
+        created?: boolean;
+        article?: VisaArticle;
+        error?: string;
+        skippedReason?: string;
+      };
+      if (!res.ok || !data.article) {
+        return {
+          ok: false,
+          message: data.error || data.skippedReason || 'Không thể tạo bài SEO mới.',
+        };
+      }
+      const createdArticle = data.article;
+      setServerArticles((prev) => mergeAndSortArticles(prev, [createdArticle]));
+      setArticles((prev) => mergeAndSortArticles(prev, [createdArticle]));
+      if (cloudAdminConnected) {
+        await saveArticleToFirestoreAdmin(createdArticle).catch(() => undefined);
+      }
+      return {
+        ok: true,
+        message: `Đã xuất bản bài chuẩn SEO: "${createdArticle.title}"`,
+        articleSlug: createdArticle.id,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : 'Lỗi kết nối máy chủ.',
+      };
+    }
+  };
+
   return (
     <ErrorBoundary>
       <div className="min-h-screen bg-[#F5F6F8] text-[#141517] flex flex-col">
@@ -379,6 +526,8 @@ export default function App() {
                 language={language}
                 onSelectProduct={handleSelectProduct}
                 onOpenAllVisas={(region) => handleNavigate('visas', region)}
+                onSelectArticle={handleSelectArticle}
+                onOpenGuidesIndex={() => handleNavigate('guides')}
               />
             </>
           )}
@@ -392,6 +541,29 @@ export default function App() {
               onChangeSearchQuery={setSearchQuery}
               language={language}
               onSelectProduct={handleSelectProduct}
+            />
+          )}
+
+          {activePage === 'guides' && (
+            <GuidesIndexPage
+              articles={articles}
+              language={language}
+              onSelectArticle={handleSelectArticle}
+              onBackHome={() => handleNavigate('home')}
+              onOpenAllVisas={() => handleNavigate('visas', 'all')}
+            />
+          )}
+
+          {activePage === 'article' && activeArticle && (
+            <ArticleDetailPage
+              article={activeArticle}
+              allArticles={articles}
+              products={products}
+              language={language}
+              onSelectArticle={handleSelectArticle}
+              onSelectProduct={handleSelectProduct}
+              onOpenGuidesIndex={() => handleNavigate('guides')}
+              onOpenAllVisas={() => handleNavigate('visas', 'all')}
             />
           )}
 
@@ -448,6 +620,8 @@ export default function App() {
               language={language}
               onUpdateApplication={handleAdminUpdateApplication}
               onCreateManualRecord={handleCreateManualRecord}
+              onGenerateSeoArticle={handleAdminGenerateSeoArticle}
+              onOpenArticleSlug={handleOpenArticleSlug}
               onAdminSignOut={handleAdminSignOut}
             />
           )}
@@ -456,10 +630,13 @@ export default function App() {
         {(activePage === 'home' ||
           activePage === 'visas' ||
           activePage === 'detail' ||
+          activePage === 'guides' ||
+          activePage === 'article' ||
           activePage === 'portal') && (
           <SiteFooter
             language={language}
             onOpenAllVisas={(region) => handleNavigate('visas', region)}
+            onOpenGuides={() => handleNavigate('guides')}
             onOpenAdmin={() => handleNavigate('admin')}
           />
         )}

@@ -138,7 +138,7 @@ service cloud.firestore {
         data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
         data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 400 &&
         (!('excerptEn' in data) || (data.excerptEn is string && data.excerptEn.size() <= 400)) &&
-        data.content is string && data.content.size() >= 20 && data.content.size() <= 6000 &&
+        data.content is string && data.content.size() >= 20 && data.content.size() <= 25000 &&
         (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 300)) &&
         data.readMinutes is number && data.readMinutes >= 1 && data.readMinutes <= 60 &&
         data.publishedDate is string && data.publishedDate.size() <= 30 &&

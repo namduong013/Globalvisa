@@ -350,8 +350,27 @@ export const DEFAULT_ARTICLES: VisaArticle[] = [
       'Cách trả lời 7 câu hỏi trọng tâm của viên chức lãnh sự Mỹ về công việc, tài chính và kế hoạch quay về Việt Nam.',
     excerptEn:
       'How to answer the 7 core consular questions on employment, finances, and home-country ties.',
-    content:
-      'Khi phỏng vấn Visa Mỹ B1/B2 tại Hà Nội hoặc TP.HCM, viên chức lãnh sự chỉ có 2–3 phút để đánh giá tính trung thực và mức độ ràng buộc của bạn tại Việt Nam theo điều khoản 214(b). Điều quan trọng nhất là tờ khai DS-160 phải khớp tuyệt đối với câu trả lời miệng, câu trả lời ngắn gọn, tự tin, đúng trọng tâm và không học thuộc lòng máy móc.',
+    content: `Khi phỏng vấn Visa Mỹ B1/B2 tại Hà Nội hoặc TP.HCM, viên chức lãnh sự thường chỉ dành **2–3 phút** để đánh giá tính trung thực và mức độ ràng buộc của bạn tại Việt Nam theo điều khoản **214(b)**.
+
+## 1. Nguyên tắc vàng giúp đậu Visa Mỹ ngay lần đầu
+- **Khớp tuyệt đối với tờ khai DS-160:** Mọi thông tin về thời gian công tác, thu nhập, lịch trình và thân nhân phải thống nhất 100% giữa lời nói và hồ sơ điện tử.
+- **Trả lời thẳng vào trọng tâm:** Không vòng vo hoặc học thuộc lòng máy móc từng chữ.
+- **Chứng minh ràng buộc quay về Việt Nam:** Công việc ổn định, doanh nghiệp đang vận hành, gia đình hoặc tài sản tích lũy lâu dài.
+
+## 2. 7 câu hỏi phỏng vấn Lãnh sự quán Mỹ hay gặp nhất
+### Nhóm câu hỏi về mục đích chuyến đi
+- Bạn sang Mỹ để làm gì, đi những thành phố nào và dự kiến ở bao lâu?
+- Ai là người chi trả toàn bộ chi phí cho chuyến đi lần này?
+
+### Nhóm câu hỏi về công việc và tài chính
+- Hiện tại bạn đang làm công việc gì, ở công ty nào và giữ chức vụ gì?
+- Thu nhập trung bình hàng tháng của bạn là bao nhiêu?
+- Bạn đã từng đi du lịch những quốc gia nào trước đây?
+
+> Mẹo từ chuyên viên GlobalVisa: Hãy giao tiếp bằng ánh mắt tự tin, mỉm cười tự nhiên và chỉ xuất trình giấy tờ bổ sung khi viên chức lãnh sự yêu cầu.
+
+## 3. Dịch vụ luyện phỏng vấn 1-1 & tối ưu DS-160
+Gói dịch vụ Visa Mỹ B1/B2 trọn gói tại GlobalVisa có giá niêm yết **8.000.000 ₫**, bao gồm rà soát hồ sơ, khai DS-160 chuẩn xác, đặt lịch hẹn sớm và **2 buổi luyện phỏng vấn mô phỏng 1-1**. Đăng ký tư vấn ngay hôm nay để nhận **ưu đãi 5%**.`,
     imageUrl: '/src/assets/images/article_interview_tips_1796398623692.jpg',
     readMinutes: 6,
     publishedDate: '12/03/2026',
@@ -365,8 +384,22 @@ export const DEFAULT_ARTICLES: VisaArticle[] = [
       'Pháp, Đức, Ý hay Thụy Sĩ? Hướng dẫn xác định nước lưu trú chính và chuẩn bị sao kê tài chính chuẩn VFS/TLS.',
     excerptEn:
       'France, Germany, Italy, or Switzerland? Determine your main destination and prepare VFS/TLS financials.',
-    content:
-      'Từ năm 2024–2026, Bulgaria và Romania đã gia nhập không gian Schengen hàng không và hàng hải, nâng tổng số quốc gia Schengen lên 29 nước. Khi lên lịch trình, hãy đảm bảo tổng số đêm lưu trú tại quốc gia bạn nộp hồ sơ là nhiều nhất, lịch trình di chuyển logic giữa các thành phố và bảo hiểm đạt chuẩn tối thiểu 30.000 EUR.',
+    content: `Từ giai đoạn 2024–2026, **Bulgaria và Romania** đã gia nhập không gian Schengen hàng không và hàng hải, nâng tổng số quốc gia khối này lên **29 nước Châu Âu**. Chỉ với 1 tấm visa Schengen, bạn có thể tự do di chuyển qua Pháp, Đức, Ý, Thụy Sĩ, Tây Ban Nha và các nước thành viên khác.
+
+## 1. Quy tắc chọn Đại sứ quán nộp hồ sơ đúng luật
+- **Lưu trú dài ngày nhất:** Nộp hồ sơ tại quốc gia bạn có tổng số đêm lưu trú nhiều nhất trong hành trình.
+- **Số ngày bằng nhau:** Nộp tại quốc gia là điểm nhập cảnh đầu tiên vào khối Schengen.
+
+## 2. Checklist hồ sơ chuẩn VFS Global / TLScontact
+- Hộ chiếu gốc còn hạn tối thiểu **6 tháng** và ít nhất 2 trang trắng.
+- Sao kê tài khoản ngân hàng cá nhân **3–6 tháng gần nhất** có dấu mộc đỏ ngân hàng và dòng tiền thu nhập đều đặn.
+- Sổ tiết kiệm tối thiểu **150.000.000 ₫** kèm xác nhận số dư mới nhất.
+- Bảo hiểm du lịch quốc tế có mức chi trả tối thiểu **30.000 EUR** toàn khối Schengen.
+
+> Lưu ý quan trọng: Booking khách sạn, vé máy bay khứ hồi và lịch trình chi tiết từng ngày bằng tiếng Anh phải khớp nhau tuyệt đối đến từng ngày nhập – xuất cảnh.
+
+## 3. Chi phí trọn gói Visa Schengen 29 nước
+GlobalVisa cung cấp dịch vụ xử lý trọn gói cho toàn bộ 29 quốc gia Schengen đồng giá **7.000.000 ₫/nước** (đã gồm dịch thuật công chứng, khai đơn và đặt lịch sinh trắc học), hỗ trợ **ưu đãi 5%** khi đăng ký tư vấn.`,
     imageUrl: '/src/assets/images/dest_europe_schengen_1796398621905.jpg',
     readMinutes: 5,
     publishedDate: '25/03/2026',
@@ -380,8 +413,25 @@ export const DEFAULT_ARTICLES: VisaArticle[] = [
       'Những điểm khác biệt cốt lõi về sao kê dòng tiền, sổ tiết kiệm và thư giải trình khi xin visa hai quốc gia Châu Đại Dương.',
     excerptEn:
       'Key differences in cash-flow statements, savings books, and cover letters for Oceania visas.',
-    content:
-      'Cả Úc và New Zealand đều xét duyệt hồ sơ trực tuyến nhưng rất chú trọng tính logic của dòng tiền thu nhập hàng tháng. Với sổ tiết kiệm mới mở sát ngày nộp, bạn cần bổ sung nguồn gốc hình thành khoản tiền (hợp đồng mua bán tài sản, tất toán sổ cũ, chia cổ tức) để tránh bị đánh giá rủi ro.',
+    content: `Cả **Úc (Subclass 600)** và **New Zealand (Visitor Visa)** đều xét duyệt hồ sơ trực tuyến (online) nên viên chức di trú đánh giá rất kỹ tính logic của hồ sơ tài chính thay vì gặp mặt trực tiếp.
+
+## 1. Điểm giống và khác nhau khi xét duyệt tài chính
+### Visa Úc (Subclass 600)
+- Yêu cầu lấy dữ liệu sinh trắc học (vân tay và ảnh) tại VFS Global sau khi nộp đơn online.
+- Ưu tiên **dòng tiền thu nhập hàng tháng ổn định** qua sao kê ngân hàng 3–6 tháng và chứng từ đóng thuế / BHXH.
+
+### Visa New Zealand
+- Nộp hồ sơ online và không bắt buộc lấy sinh trắc học đối với đa số hồ sơ du lịch phổ thông từ Việt Nam.
+- Đòi hỏi **tài liệu dịch thuật tiếng Anh chuẩn xác** và minh bạch nguồn gốc số dư tiết kiệm.
+
+## 2. Cách giải trình khi sổ tiết kiệm mới mở
+- Bổ sung chứng từ chứng minh nguồn gốc hình thành khoản tiền: hợp đồng mua bán bất động sản/xe, sổ tiết kiệm cũ tất toán hoặc biên bản chia cổ tức.
+- Viết thư giải trình ngắn gọn, logic kết nối giữa thu nhập tích lũy và chi phí dự kiến cho chuyến đi.
+
+> Mẹo chuyên gia: Tuyệt đối không nộp tiền mặt số lượng lớn đột ngột vào tài khoản ngay trước ngày sao kê mà không có chứng từ hợp pháp đi kèm.
+
+## 3. Hỗ trợ hồ sơ trọn gói tại GlobalVisa
+Phí dịch vụ trọn gói **Visa Úc Subclass 600** là **7.000.000 ₫** và **Visa New Zealand** là **11.000.000 ₫**, đã bao gồm dịch thuật công chứng, khai hồ sơ online và tối ưu thư giải trình.`,
     imageUrl: '/src/assets/images/dest_oceania_sydney_1796398623373.jpg',
     readMinutes: 7,
     publishedDate: '02/04/2026',
@@ -395,8 +445,19 @@ export const DEFAULT_ARTICLES: VisaArticle[] = [
       'Quy trình khai UKVI, dịch thuật công chứng chuẩn và cách giải trình dòng tiền thu nhập đều đặn cho hồ sơ Anh.',
     excerptEn:
       'UKVI application walkthrough, certified translations, and bank statement consistency.',
-    content:
-      'Hồ sơ xin Visa Anh yêu cầu toàn bộ tài liệu tiếng Việt phải được dịch thuật sang tiếng Anh có dấu xác nhận của đơn vị dịch thuật hợp pháp. Bên cạnh đó, khoản chi tiêu dự kiến cho chuyến đi Anh không nên vượt quá 3–4 tháng thu nhập tích lũy ròng của đương đơn.',
+    content: `Hồ sơ xin **Standard Visitor Visa Vương quốc Anh** nổi tiếng khắt khe về tính minh bạch của dòng tiền và quy chuẩn dịch thuật chứng từ nộp lên hệ thống UKVI.
+
+## 1. Quy chuẩn dịch thuật hồ sơ UKVI bắt buộc
+- Toàn bộ tài liệu tiếng Việt (CCCD, giấy khai sinh, đăng ký kết hôn, hợp đồng lao động, giấy phép kinh doanh...) phải được **dịch thuật sang tiếng Anh** có dấu xác nhận của đơn vị dịch thuật hợp pháp, ghi rõ ngày dịch và thông tin người dịch.
+
+## 2. Nguyên tắc cân đối thu nhập và chi phí chuyến đi
+- Khoản chi phí dự kiến khai báo trên tờ khai UKVI (vé máy bay, khách sạn, ăn ở) **không nên vượt quá 3–4 tháng thu nhập tích lũy ròng** của đương đơn.
+- Mọi giao dịch bất thường (tiền gửi vào tài khoản cao hơn lương hàng tháng) cần được giải thích rõ ràng bằng phụ lục tài chính.
+
+> Lưu ý: Tại Việt Nam, bạn có thể chọn giữ lại hộ chiếu (Keep My Passport) tại VFS Global nếu có lịch trình công tác nước ngoài trong thời gian chờ xét duyệt Visa Anh.
+
+## 3. Trọn gói dịch vụ Visa Anh Quốc
+GlobalVisa hỗ trợ khai đơn UKVI chuẩn xác, dịch thuật công chứng trọn bộ và đặt lịch VFS với mức phí **11.000.000 ₫** kèm **ưu đãi 5%** khi đăng ký tư vấn.`,
     imageUrl: '/src/assets/images/dest_uk_london_1796398622785.jpg',
     readMinutes: 5,
     publishedDate: '10/04/2026',

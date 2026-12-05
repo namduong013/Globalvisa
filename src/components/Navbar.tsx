@@ -11,6 +11,8 @@ export type ActivePage =
   | 'detail'
   | 'apply'
   | 'portal'
+  | 'guides'
+  | 'article'
   | 'admin';
 
 interface NavbarProps {
@@ -120,18 +122,20 @@ export function Navbar({
                 {item.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                onNavigate('home');
-                setTimeout(() => {
-                  document.getElementById('articles-section')?.scrollIntoView({ behavior: 'smooth' });
-                }, 80);
+            <a
+              href="/cam-nang"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('guides');
               }}
-              className="hover:text-[#F16334] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:border-[#F16334]"
+              className={`hover:text-[#F16334] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activePage === 'guides' || activePage === 'article'
+                  ? 'border-[#F16334] text-[#F16334]'
+                  : 'border-transparent'
+              }`}
             >
               {isVi ? 'Cẩm nang Visa' : 'Visa Guides'}
-            </button>
+            </a>
           </nav>
 
           {/* Zone 3: Actions & Account Switcher */}
@@ -267,6 +271,17 @@ export function Navbar({
                 {item.label}
               </button>
             ))}
+            <a
+              href="/cam-nang"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('guides');
+                setMobileMenuOpen(false);
+              }}
+              className="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-[#1D1F24] hover:text-[#F16334]"
+            >
+              {isVi ? 'Cẩm nang Visa' : 'Visa Guides'}
+            </a>
             <div className={`pt-2 border-t border-[#2A2D34] grid gap-2 ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'}`}>
               <button
                 type="button"
