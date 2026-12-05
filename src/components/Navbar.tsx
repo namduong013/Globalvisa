@@ -3,6 +3,7 @@ import { Menu, X, FileCheck2, UserCheck, Shield, Globe } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { Language } from '../types/visa';
 import type { RegionFilterKey } from '../utils/visaPricing';
+import { BrandLogo } from './BrandLogo';
 
 export type ActivePage =
   | 'home'
@@ -98,8 +99,10 @@ export function Navbar({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 font-display hover:text-[#FF7D52] transition-colors flex items-center gap-2"
+            aria-label="GlobalVisa"
+            className="text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 font-display hover:text-[#FF7D52] transition-colors flex items-center gap-2.5"
           >
+            <BrandLogo size="sm" decorative />
             <span>
               Global<span className="text-[#F16334]">Visa</span>
             </span>

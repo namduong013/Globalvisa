@@ -40,6 +40,7 @@ import { AdminCrmDashboard } from './components/AdminCrmDashboard';
 import { AdminGate } from './components/AdminGate';
 import { AuthModal } from './components/AuthModal';
 import { FloatingSupportChat } from './components/FloatingSupportChat';
+import { SiteFooter } from './components/SiteFooter';
 
 const LOCAL_APPS_KEY = 'globalvisa_local_apps_v1';
 const LOCAL_CUSTOMERS_KEY = 'globalvisa_local_customers_v1';
@@ -378,7 +379,6 @@ export default function App() {
                 language={language}
                 onSelectProduct={handleSelectProduct}
                 onOpenAllVisas={(region) => handleNavigate('visas', region)}
-                onOpenAdmin={() => handleNavigate('admin')}
               />
             </>
           )}
@@ -452,6 +452,17 @@ export default function App() {
             />
           )}
         </main>
+
+        {(activePage === 'home' ||
+          activePage === 'visas' ||
+          activePage === 'detail' ||
+          activePage === 'portal') && (
+          <SiteFooter
+            language={language}
+            onOpenAllVisas={(region) => handleNavigate('visas', region)}
+            onOpenAdmin={() => handleNavigate('admin')}
+          />
+        )}
 
         <AuthModal
           open={authModalOpen}

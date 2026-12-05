@@ -19,7 +19,6 @@ interface HomeSectionsProps {
   language: Language;
   onSelectProduct: (product: VisaProduct) => void;
   onOpenAllVisas: (region: RegionFilterKey) => void;
-  onOpenAdmin: () => void;
 }
 
 export function HomeSections({
@@ -28,7 +27,6 @@ export function HomeSections({
   language,
   onSelectProduct,
   onOpenAllVisas,
-  onOpenAdmin,
 }: HomeSectionsProps) {
   const isVi = language === 'vi';
   const [schengenExpanded, setSchengenExpanded] = useState(false);
@@ -547,47 +545,6 @@ export function HomeSections({
           </div>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className="bg-[#141517] border-t border-[#2A2D34] py-10 text-slate-300">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="text-lg font-extrabold text-white font-display">
-              Global<span className="text-[#F16334]">Visa</span>
-            </div>
-            <p className="text-xs text-slate-400 mt-1 max-w-md">
-              {isVi
-                ? 'Đơn vị tư vấn và xử lý hồ sơ visa tư nhân dành cho công dân Việt Nam. Chúng tôi không phải là Đại sứ quán hay cơ quan chính phủ.'
-                : 'Private visa advisory agency for Vietnamese passport holders. Not affiliated with any embassy or government.'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-slate-300">
-            <button type="button" onClick={() => onOpenAllVisas('americas')} className="hover:text-[#F16334]">
-              Visa Mỹ & Canada
-            </button>
-            <button type="button" onClick={() => onOpenAllVisas('oceania')} className="hover:text-[#F16334]">
-              Visa Úc & New Zealand
-            </button>
-            <button type="button" onClick={() => onOpenAllVisas('uk')} className="hover:text-[#F16334]">
-              Visa Anh Quốc
-            </button>
-            <button type="button" onClick={() => onOpenAllVisas('schengen')} className="hover:text-[#F16334]">
-              29 nước Châu Âu Schengen
-            </button>
-          </div>
-          <div className="flex items-center gap-4 text-xs text-slate-400">
-            <span>© 2026 GlobalVisa Vietnam.</span>
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              data-testid="footer-admin-link"
-              className="text-slate-400 hover:text-[#F16334] transition-colors"
-            >
-              Admin CRM
-            </button>
-          </div>
-        </div>
-      </footer>
     </>
   );
 }
