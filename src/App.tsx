@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import {
-  BUNDLED_AUTO_ARTICLES,
   DEFAULT_ARTICLES,
   DEMO_APPLICATIONS,
   DEMO_CUSTOMERS,
   VISA_CATALOG,
 } from './data/visaCatalog';
+import autoArticlesStore from '../data/auto-articles.json';
 import { auth } from './lib/firebase';
 import {
   adminCreateManualCustomerAndApplication,
@@ -49,6 +49,12 @@ import { SiteFooter } from './components/SiteFooter';
 
 const LOCAL_APPS_KEY = 'globalvisa_local_apps_v1';
 const LOCAL_CUSTOMERS_KEY = 'globalvisa_local_customers_v1';
+
+const BUNDLED_AUTO_ARTICLES: VisaArticle[] = Array.isArray(
+  (autoArticlesStore as { articles?: unknown })?.articles
+)
+  ? ((autoArticlesStore as { articles: VisaArticle[] }).articles)
+  : [];
 
 function loadLocal<T>(key: string, fallback: T): T {
   try {

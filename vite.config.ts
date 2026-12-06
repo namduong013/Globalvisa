@@ -3,13 +3,27 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
-import {BUNDLED_AUTO_ARTICLES, DEFAULT_ARTICLES} from './src/data/visaCatalog';
+import {DEFAULT_ARTICLES} from './src/data/visaCatalog';
+import type {VisaArticle} from './src/types/visa';
 import {
   buildRobotsTxt,
   buildSitemapXml,
   mergeAndSortArticles,
   sanitizeOriginUrl,
 } from './src/utils/seoArticles';
+
+function readBundledAutoArticles(): VisaArticle[] {
+  try {
+    const storePath = path.resolve(__dirname, 'data/auto-articles.json');
+    if (!fs.existsSync(storePath)) return [];
+    const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8')) as {
+      articles?: unknown;
+    };
+    return Array.isArray(parsed.articles) ? (parsed.articles as VisaArticle[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 export default defineConfig(() => {
   return {
@@ -39,7 +53,7 @@ export default defineConfig(() => {
             );
             const allArticles = mergeAndSortArticles(
               DEFAULT_ARTICLES,
-              BUNDLED_AUTO_ARTICLES,
+              readBundledAutoArticles(),
             );
             fs.writeFileSync(
               path.join(distDir, 'sitemap.xml'),
