@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import {
+  BUNDLED_AUTO_ARTICLES,
   DEFAULT_ARTICLES,
   DEMO_APPLICATIONS,
   DEMO_CUSTOMERS,
@@ -80,7 +81,7 @@ export default function App() {
 
   const [products, setProducts] = useState<VisaProduct[]>(VISA_CATALOG);
   const [articles, setArticles] = useState<VisaArticle[]>(() =>
-    mergeAndSortArticles(DEFAULT_ARTICLES)
+    mergeAndSortArticles(DEFAULT_ARTICLES, BUNDLED_AUTO_ARTICLES)
   );
   const [serverArticles, setServerArticles] = useState<VisaArticle[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<VisaProduct>(VISA_CATALOG[0]);
@@ -153,13 +154,15 @@ export default function App() {
       try {
         const res = await fetch('/api/articles');
         if (!res.ok) return;
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) return;
         const data = (await res.json()) as { articles?: VisaArticle[] };
         if (active && Array.isArray(data.articles)) {
           setServerArticles(data.articles);
           setArticles((prev) => mergeAndSortArticles(prev, data.articles || []));
         }
       } catch {
-        // Ignore transient offline errors
+        // Ignore transient offline or static-hosting fallback errors
       }
     };
     void loadServerArticles();

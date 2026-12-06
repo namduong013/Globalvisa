@@ -5,6 +5,7 @@ import type {
   VisaProduct,
   VisaRequirementGroups,
 } from '../types/visa';
+import autoArticlesStore from '../../data/auto-articles.json';
 
 const SCHENGEN_REQUIREMENTS: VisaRequirementGroups = {
   personal: [
@@ -463,6 +464,12 @@ GlobalVisa hỗ trợ khai đơn UKVI chuẩn xác, dịch thuật công chứng
     publishedDate: '10/04/2026',
   },
 ];
+
+export const BUNDLED_AUTO_ARTICLES: VisaArticle[] = Array.isArray(
+  (autoArticlesStore as { articles?: unknown })?.articles
+)
+  ? ((autoArticlesStore as { articles: VisaArticle[] }).articles)
+  : [];
 
 export const DEMO_CUSTOMERS: CustomerProfile[] = [
   {
