@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   CheckCircle2,
   Download,
   Eye,
+  Globe,
   Plus,
   Search,
   ShieldAlert,
@@ -10,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
+import { BrandLogo } from './BrandLogo';
 import type {
   ApplicationStatus,
   CustomerProfile,
@@ -49,6 +52,8 @@ interface AdminCrmDashboardProps {
   onGenerateSeoArticle: () => Promise<{ ok: boolean; message: string; articleSlug?: string }>;
   onOpenArticleSlug: (slug: string) => void;
   onAdminSignOut: () => Promise<void>;
+  onToggleLanguage: () => void;
+  onBackHome: () => void;
 }
 
 export function AdminCrmDashboard({
@@ -64,6 +69,8 @@ export function AdminCrmDashboard({
   onGenerateSeoArticle,
   onOpenArticleSlug,
   onAdminSignOut,
+  onToggleLanguage,
+  onBackHome,
 }: AdminCrmDashboardProps) {
   const isVi = language === 'vi';
 
@@ -219,13 +226,46 @@ export function AdminCrmDashboard({
   };
 
   return (
-    <section className="max-w-[1380px] mx-auto px-4 sm:px-6 py-8 lg:py-10">
-      {/* Header & Admin Auth Status */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
-            {isVi ? 'Quản trị Cơ sở dữ liệu Khách hàng (Admin CRM)' : 'Admin CRM Dashboard'}
-          </h1>
+    <div className="min-h-screen bg-[#F5F6F8]">
+      <header className="bg-[#141517] border-b border-[#2A2D34] text-white sticky top-0 z-30">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 font-display font-extrabold text-base sm:text-lg">
+            <BrandLogo size="sm" decorative />
+            <span>
+              Global<span className="text-[#F16334]">Visa</span>{' '}
+              <span className="text-xs font-semibold text-slate-400">Admin CRM</span>
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onToggleLanguage}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#2A2D34] text-xs font-semibold text-slate-300 hover:text-white hover:bg-[#1D1F24]"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>{language.toUpperCase()}</span>
+            </button>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onBackHome();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2A2D34] bg-[#1D1F24] hover:border-[#F16334] text-xs font-semibold text-slate-100 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-[#F16334]" />
+              <span>{isVi ? 'Xem trang khách hàng' : 'Public Site'}</span>
+            </a>
+          </div>
+        </div>
+      </header>
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 py-8 lg:py-10">
+        {/* Header & Admin Auth Status */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141517] tracking-tight">
+              {isVi ? 'Quản trị Cơ sở dữ liệu Khách hàng (Admin CRM)' : 'Admin CRM Dashboard'}
+            </h1>
           <p className="text-sm text-slate-600 mt-1">
             {cloudAdminConnected
               ? isVi
@@ -824,5 +864,6 @@ export function AdminCrmDashboard({
         </div>
       )}
     </section>
+    </div>
   );
 }

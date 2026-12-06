@@ -561,3 +561,37 @@ export function parseRssFeedItems(xml: string, limit: number = 12): RssNewsItem[
   return items;
 }
 
+export function parseGithubRepoSlug(raw: string): { owner: string; repo: string } | null {
+  const cleaned = (raw || '')
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  if (!cleaned || cleaned.includes('..')) return null;
+  const match = cleaned.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+  if (!match) return null;
+  return { owner: match[1], repo: match[2] };
+}
+
+export function normalizeGithubBranch(raw?: string): string {
+  const cleaned = (raw || '').trim();
+  if (!cleaned || cleaned.includes('..') || !/^[A-Za-z0-9_./-]+$/.test(cleaned)) {
+    return 'main';
+  }
+  return cleaned;
+}
+
+export function resolveAdminEmailInput(
+  usernameOrEmail: string,
+  defaultAdminEmail: string
+): string {
+  const cleaned = (usernameOrEmail || '').trim();
+  if (!cleaned || cleaned.toLowerCase() === 'namduong') {
+    return defaultAdminEmail;
+  }
+  if (cleaned.includes('@')) {
+    return cleaned.toLowerCase();
+  }
+  return '';
+}
+

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, FileCheck2, UserCheck, Shield, Globe } from 'lucide-react';
+import { Menu, X, FileCheck2, UserCheck, Globe } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { Language } from '../types/visa';
 import type { RegionFilterKey } from '../utils/visaPricing';
@@ -22,11 +22,8 @@ interface NavbarProps {
   language: Language;
   onToggleLanguage: () => void;
   user: User | null;
-  isAdmin: boolean;
-  adminUsername: string | null;
   onOpenAuth: () => void;
   onSignOut: () => void;
-  onAdminSignOut: () => void;
   onResumeDraft: () => void;
 }
 
@@ -37,11 +34,8 @@ export function Navbar({
   language,
   onToggleLanguage,
   user,
-  isAdmin,
-  adminUsername,
   onOpenAuth,
   onSignOut,
-  onAdminSignOut,
   onResumeDraft,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -170,21 +164,6 @@ export function Navbar({
               <span>{isVi ? 'Cổng Khách hàng' : 'Portal'}</span>
             </button>
 
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => onNavigate('admin')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                  activePage === 'admin'
-                    ? 'bg-[#F16334] text-white'
-                    : 'text-slate-200 hover:bg-[#1D1F24] hover:text-white'
-                }`}
-              >
-                <Shield className="w-3.5 h-3.5" />
-                <span>Admin CRM</span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={onToggleLanguage}
@@ -194,21 +173,6 @@ export function Navbar({
               <Globe className="w-3.5 h-3.5" />
               <span>{language.toUpperCase()}</span>
             </button>
-
-            {isAdmin && (
-              <div className="flex items-center gap-1.5 pl-1">
-                <span className="text-xs font-semibold text-[#FF7D52] whitespace-nowrap">
-                  Admin: {adminUsername || 'namduong'}
-                </span>
-                <button
-                  type="button"
-                  onClick={onAdminSignOut}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#2A2D34] text-xs font-semibold text-slate-200 hover:bg-[#1D1F24] whitespace-nowrap shrink-0"
-                >
-                  {isVi ? 'Thoát Admin' : 'Exit Admin'}
-                </button>
-              </div>
-            )}
 
             {user ? (
               <div className="flex items-center gap-1.5 pl-1">
@@ -282,7 +246,7 @@ export function Navbar({
             >
               {isVi ? 'Cẩm nang Visa' : 'Visa Guides'}
             </a>
-            <div className={`pt-2 border-t border-[#2A2D34] grid gap-2 ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div className="pt-2 border-t border-[#2A2D34] grid gap-2 grid-cols-1">
               <button
                 type="button"
                 onClick={() => {
@@ -293,18 +257,6 @@ export function Navbar({
               >
                 {isVi ? 'Cổng Khách hàng' : 'Portal'}
               </button>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onNavigate('admin');
-                    setMobileMenuOpen(false);
-                  }}
-                  className="px-3 py-2 rounded-lg border border-[#2A2D34] bg-[#1D1F24] text-xs font-semibold text-slate-100"
-                >
-                  Admin CRM
-                </button>
-              )}
             </div>
             <div className="pt-2 flex items-center justify-between gap-2">
               <button

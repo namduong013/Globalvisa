@@ -9,14 +9,12 @@ import {
 import { X, Mail, Lock, User as UserIcon, ShieldCheck, AlertCircle } from 'lucide-react';
 import { auth, googleProvider } from '../lib/firebase';
 import type { Language } from '../types/visa';
-import { AdminAuthForm } from './AdminAuthForm';
 
 interface AuthModalProps {
   open: boolean;
   onClose: () => void;
   language: Language;
   onSuccess?: () => void;
-  onAdminAuthenticated?: (token: string, username: string) => void;
 }
 
 export function AuthModal({
@@ -24,9 +22,7 @@ export function AuthModal({
   onClose,
   language,
   onSuccess,
-  onAdminAuthenticated,
 }: AuthModalProps) {
-  const [accountTab, setAccountTab] = useState<'customer' | 'admin'>('customer');
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -128,78 +124,25 @@ export function AuthModal({
           <X className="w-5 h-5" />
         </button>
 
-        <div className="mb-4">
+        <div className="mb-5">
           <div className="text-xs font-semibold text-[#D44A1E] mb-1">GlobalVisa Account</div>
           <h2 id="auth-modal-title" className="text-xl font-bold text-[#141517]">
-            {accountTab === 'admin'
+            {mode === 'login'
               ? isVi
-                ? 'Đăng nhập Admin CRM'
-                : 'Admin CRM Sign In'
-              : mode === 'login'
-                ? isVi
-                  ? 'Đăng nhập tài khoản hồ sơ'
-                  : 'Sign in to your account'
-                : isVi
-                  ? 'Đăng ký tài khoản mới'
-                  : 'Create a new account'}
+                ? 'Đăng nhập tài khoản hồ sơ'
+                : 'Sign in to your account'
+              : isVi
+                ? 'Đăng ký tài khoản mới'
+                : 'Create a new account'}
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            {accountTab === 'admin'
-              ? isVi
-                ? 'Dành riêng cho quản trị viên hệ thống hồ sơ visa.'
-                : 'For authorized CRM administrators only.'
-              : isVi
-                ? 'Lưu trữ nháp hồ sơ an toàn và theo dõi tiến độ visa theo thời gian thực.'
-                : 'Save application drafts securely and track visa status in real time.'}
+            {isVi
+              ? 'Lưu trữ nháp hồ sơ an toàn và theo dõi tiến độ visa theo thời gian thực.'
+              : 'Save application drafts securely and track visa status in real time.'}
           </p>
         </div>
 
-        {onAdminAuthenticated && (
-          <div
-            className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F5F6F8] mb-5"
-            role="tablist"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={accountTab === 'customer'}
-              onClick={() => setAccountTab('customer')}
-              className={`py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
-                accountTab === 'customer'
-                  ? 'bg-[#141517] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-[#141517]'
-              }`}
-            >
-              {isVi ? 'Khách hàng' : 'Customer'}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={accountTab === 'admin'}
-              onClick={() => setAccountTab('admin')}
-              data-testid="auth-tab-admin"
-              className={`py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
-                accountTab === 'admin'
-                  ? 'bg-[#F16334] text-white shadow-xs'
-                  : 'text-slate-600 hover:text-[#141517]'
-              }`}
-            >
-              Admin CRM
-            </button>
-          </div>
-        )}
-
-        {accountTab === 'admin' && onAdminAuthenticated ? (
-          <AdminAuthForm
-            language={language}
-            onAuthenticated={(token, adminUser) => {
-              onAdminAuthenticated(token, adminUser);
-              setAccountTab('customer');
-              onClose();
-            }}
-          />
-        ) : (
-          <>
+        <>
             <button
               type="button"
               disabled={loading}
@@ -357,8 +300,7 @@ export function AuthModal({
                 </>
               )}
             </div>
-          </>
-        )}
+        </>
       </div>
     </div>
   );

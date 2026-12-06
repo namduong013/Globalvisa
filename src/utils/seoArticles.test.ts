@@ -8,10 +8,13 @@ import {
   getVietnamClock,
   injectSeoMetaIntoHtml,
   mergeAndSortArticles,
+  normalizeGithubBranch,
   parseAppPath,
   parseArticleContentBlocks,
+  parseGithubRepoSlug,
   parseInlineBold,
   parseRssFeedItems,
+  resolveAdminEmailInput,
   shouldRunDailySchedule,
   slugifyVietnamese,
 } from './seoArticles';
@@ -193,5 +196,35 @@ test('parseRssFeedItems extracts clean headlines and strips embedded HTML', () =
   assert.equal(items[0].title, 'Cập nhật thủ tục xin Visa Úc & New Zealand 2026');
   assert.equal(items[0].source, 'VnExpress');
   assert.equal(items[0].snippet, 'Xem chi tiết hồ sơ tài chính.');
+});
+
+test('parseGithubRepoSlug & normalizeGithubBranch validate GitHub repository inputs safely', () => {
+  assert.deepEqual(parseGithubRepoSlug('namduong0013/globalvisa-web'), {
+    owner: 'namduong0013',
+    repo: 'globalvisa-web',
+  });
+  assert.deepEqual(parseGithubRepoSlug('https://github.com/namduong0013/visa4567.git'), {
+    owner: 'namduong0013',
+    repo: 'visa4567',
+  });
+  assert.equal(parseGithubRepoSlug('../../etc/passwd'), null);
+  assert.equal(parseGithubRepoSlug('invalid-slug'), null);
+
+  assert.equal(normalizeGithubBranch('main'), 'main');
+  assert.equal(normalizeGithubBranch('release/v1'), 'release/v1');
+  assert.equal(normalizeGithubBranch('../bad'), 'main');
+  assert.equal(normalizeGithubBranch(''), 'main');
+});
+
+test('resolveAdminEmailInput resolves admin username alias or direct email cleanly', () => {
+  assert.equal(
+    resolveAdminEmailInput('namduong', 'duong.nam@m.tugo.com.vn'),
+    'duong.nam@m.tugo.com.vn'
+  );
+  assert.equal(
+    resolveAdminEmailInput('Duong.Nam@m.tugo.com.vn ', 'duong.nam@m.tugo.com.vn'),
+    'duong.nam@m.tugo.com.vn'
+  );
+  assert.equal(resolveAdminEmailInput('otheruser', 'duong.nam@m.tugo.com.vn'), '');
 });
 

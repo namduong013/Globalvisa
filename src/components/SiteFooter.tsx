@@ -8,14 +8,12 @@ interface SiteFooterProps {
   language: Language;
   onOpenAllVisas: (region: RegionFilterKey) => void;
   onOpenGuides: () => void;
-  onOpenAdmin: () => void;
 }
 
 export function SiteFooter({
   language,
   onOpenAllVisas,
   onOpenGuides,
-  onOpenAdmin,
 }: SiteFooterProps) {
   const isVi = language === 'vi';
 
@@ -88,15 +86,6 @@ export function SiteFooter({
 
         <div className="mt-8 pt-5 border-t border-[#2A2D34]/80 flex flex-wrap items-center gap-4 pr-16 sm:pr-48 text-xs text-slate-400">
           <span>© 2026 GlobalVisa Vietnam.</span>
-          <span aria-hidden="true" className="text-slate-600">·</span>
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            data-testid="footer-admin-link"
-            className="text-slate-400 hover:text-[#F16334] transition-colors"
-          >
-            Admin CRM
-          </button>
         </div>
       </div>
     </footer>

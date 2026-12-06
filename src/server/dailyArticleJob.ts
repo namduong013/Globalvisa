@@ -12,6 +12,7 @@ import {
   shouldRunDailySchedule,
   type RssNewsItem,
 } from '../utils/seoArticles.ts';
+import { syncAutoArticlesToGitHub } from './githubSync.ts';
 
 interface AutoArticlesStore {
   lastRunDateVn: string | null;
@@ -175,6 +176,8 @@ export interface GenerateArticleResult {
   article?: VisaArticle;
   lastRunDateVn: string | null;
   totalArticles: number;
+  githubSynced?: boolean;
+  githubMessage?: string;
 }
 
 interface GeneratedArticleDraft {
@@ -467,6 +470,16 @@ Yêu cầu bắt buộc đối với bài viết:
     };
     writeAutoArticlesStore(nextStore);
 
+    const ghResult = await syncAutoArticlesToGitHub(
+      JSON.stringify(nextStore, null, 2),
+      newArticle.id
+    );
+    if (ghResult.pushed) {
+      console.log(
+        `[DailySEO] Synced "${newArticle.id}" to GitHub branch "${ghResult.branch}" (Cloudflare Pages rebuild triggered).`
+      );
+    }
+
     const updatedMerged = await getMergedArticles();
     console.log(
       `[DailySEO] Auto-published article "${newArticle.id}" (${options.reason || 'manual'}) on ${vnClock.displayDate}`
@@ -477,6 +490,10 @@ Yêu cầu bắt buộc đối với bài viết:
       article: newArticle,
       lastRunDateVn: nextStore.lastRunDateVn,
       totalArticles: updatedMerged.articles.length,
+      githubSynced: ghResult.pushed,
+      githubMessage: ghResult.pushed
+        ? `Đã tự động đẩy bài lên GitHub (${ghResult.branch}) để Cloudflare Pages cập nhật.`
+        : ghResult.skippedReason,
     };
   };
 

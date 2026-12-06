@@ -72,6 +72,7 @@ export default function App() {
       return { page: 'home' as ActivePage, articleSlug: undefined };
     }
     if (window.location.hash === '#admin') {
+      window.history.replaceState(null, '', '/admin');
       return { page: 'admin' as ActivePage, articleSlug: undefined };
     }
     return parseAppPath(window.location.pathname);
@@ -99,8 +100,8 @@ export default function App() {
   const [adminUsername, setAdminUsername] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
-  const isAdmin = Boolean(adminToken);
-  const cloudAdminConnected = isAdmin && Boolean(user) && cloudAdminFlag;
+  const isAdmin = Boolean(adminToken) || (Boolean(user) && cloudAdminFlag);
+  const cloudAdminConnected = Boolean(user) && cloudAdminFlag;
 
   const [localApps, setLocalApps] = useState<VisaApplication[]>(() =>
     loadLocal<VisaApplication[]>(LOCAL_APPS_KEY, [])
@@ -261,7 +262,9 @@ export default function App() {
   };
 
   const resetDefaultPageSeo = (page: ActivePage) => {
-    if (page !== 'article' && page !== 'guides') {
+    if (page === 'admin') {
+      document.title = 'Đăng nhập Quản trị | GlobalVisa Admin';
+    } else if (page !== 'article' && page !== 'guides') {
       document.title = 'GlobalVisa — Dịch Vụ Làm Visa Trọn Gói 34 Quốc Gia Uy Tín';
     } else if (page === 'guides') {
       document.title = 'Cẩm nang Visa & Kinh nghiệm phỏng vấn 34 quốc gia | GlobalVisa';
@@ -437,6 +440,16 @@ export default function App() {
     setAdminToken(token);
     setAdminUsername(username);
     setActivePage('admin');
+    pushBrowserUrl('/admin');
+    resetDefaultPageSeo('admin');
+  };
+
+  const handleCloudAdminAuthenticated = (username: string) => {
+    setCloudAdminFlag(true);
+    setAdminUsername(username);
+    setActivePage('admin');
+    pushBrowserUrl('/admin');
+    resetDefaultPageSeo('admin');
   };
 
   const handleAdminSignOut = async () => {
@@ -450,9 +463,17 @@ export default function App() {
         // Ignore network errors during logout
       }
     }
+    if (cloudAdminFlag) {
+      try {
+        await signOut(auth);
+      } catch {
+        // Ignore Firebase sign-out errors
+      }
+    }
     setAdminToken(null);
     setAdminUsername(null);
-    setActivePage('home');
+    setCloudAdminFlag(false);
+    handleNavigate('home');
   };
 
   const handleAdminGenerateSeoArticle = async (): Promise<{
@@ -461,7 +482,11 @@ export default function App() {
     articleSlug?: string;
   }> => {
     if (!adminToken) {
-      return { ok: false, message: 'Chưa xác thực phiên Admin CRM.' };
+      return {
+        ok: false,
+        message:
+          'Tính năng tạo bài AI & tự đẩy GitHub chạy qua máy chủ Node (AI Studio / Cloud Run). Vui lòng chạy trên máy chủ hoặc kiểm tra cấu hình GITHUB_TOKEN & GITHUB_REPO.',
+      };
     }
     try {
       const res = await fetch('/api/cron/daily-article', {
@@ -472,11 +497,21 @@ export default function App() {
         },
         body: JSON.stringify({ force: true }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return {
+          ok: false,
+          message:
+            'Hosting tĩnh Cloudflare Pages không chạy endpoint /api/cron/daily-article. Máy chủ Node sẽ tự tạo bài lúc 07:00 và đẩy sang GitHub.',
+        };
+      }
       const data = (await res.json()) as {
         created?: boolean;
         article?: VisaArticle;
         error?: string;
         skippedReason?: string;
+        githubSynced?: boolean;
+        githubMessage?: string;
       };
       if (!res.ok || !data.article) {
         return {
@@ -490,9 +525,10 @@ export default function App() {
       if (cloudAdminConnected) {
         await saveArticleToFirestoreAdmin(createdArticle).catch(() => undefined);
       }
+      const syncSuffix = data.githubMessage ? ` · ${data.githubMessage}` : '';
       return {
         ok: true,
-        message: `Đã xuất bản bài chuẩn SEO: "${createdArticle.title}"`,
+        message: `Đã xuất bản bài chuẩn SEO: "${createdArticle.title}"${syncSuffix}`,
         articleSlug: createdArticle.id,
       };
     } catch (error) {
@@ -506,20 +542,19 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="min-h-screen bg-[#F5F6F8] text-[#141517] flex flex-col">
-        <Navbar
-          activePage={activePage}
-          onNavigate={handleNavigate}
-          draftCount={draftCount}
-          language={language}
-          onToggleLanguage={() => setLanguage((l) => (l === 'vi' ? 'en' : 'vi'))}
-          user={user}
-          isAdmin={isAdmin}
-          adminUsername={adminUsername}
-          onOpenAuth={() => setAuthModalOpen(true)}
-          onSignOut={() => signOut(auth)}
-          onAdminSignOut={() => void handleAdminSignOut()}
-          onResumeDraft={() => handleResumeDraft()}
-        />
+        {activePage !== 'admin' && (
+          <Navbar
+            activePage={activePage}
+            onNavigate={handleNavigate}
+            draftCount={draftCount}
+            language={language}
+            onToggleLanguage={() => setLanguage((l) => (l === 'vi' ? 'en' : 'vi'))}
+            user={user}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onSignOut={() => signOut(auth)}
+            onResumeDraft={() => handleResumeDraft()}
+          />
+        )}
 
         <main className="flex-1">
           {activePage === 'home' && (
@@ -613,7 +648,9 @@ export default function App() {
           {activePage === 'admin' && !isAdmin && (
             <AdminGate
               language={language}
+              currentCustomerUser={user && !cloudAdminFlag ? user : null}
               onAuthenticated={handleAdminAuthenticated}
+              onCloudAdminAuthenticated={handleCloudAdminAuthenticated}
               onBackHome={() => handleNavigate('home')}
             />
           )}
@@ -632,6 +669,8 @@ export default function App() {
               onGenerateSeoArticle={handleAdminGenerateSeoArticle}
               onOpenArticleSlug={handleOpenArticleSlug}
               onAdminSignOut={handleAdminSignOut}
+              onToggleLanguage={() => setLanguage((l) => (l === 'vi' ? 'en' : 'vi'))}
+              onBackHome={() => handleNavigate('home')}
             />
           )}
         </main>
@@ -646,7 +685,6 @@ export default function App() {
             language={language}
             onOpenAllVisas={(region) => handleNavigate('visas', region)}
             onOpenGuides={() => handleNavigate('guides')}
-            onOpenAdmin={() => handleNavigate('admin')}
           />
         )}
 
@@ -654,17 +692,18 @@ export default function App() {
           open={authModalOpen}
           onClose={() => setAuthModalOpen(false)}
           language={language}
-          onAdminAuthenticated={handleAdminAuthenticated}
         />
 
-        <FloatingSupportChat
-          language={language}
-          activeDestination={
-            activePage === 'detail' || activePage === 'apply'
-              ? selectedProduct.destinationCountry
-              : undefined
-          }
-        />
+        {activePage !== 'admin' && (
+          <FloatingSupportChat
+            language={language}
+            activeDestination={
+              activePage === 'detail' || activePage === 'apply'
+                ? selectedProduct.destinationCountry
+                : undefined
+            }
+          />
+        )}
       </div>
     </ErrorBoundary>
   );
