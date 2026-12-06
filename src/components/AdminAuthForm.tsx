@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
 import { AlertCircle, Eye, EyeOff, Lock, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { auth, BOOTSTRAPPED_ADMIN_EMAIL, googleProvider } from '../lib/firebase';
 import { checkAdminStatus } from '../lib/firebaseService';
@@ -34,6 +40,7 @@ export function AdminAuthForm({
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -97,6 +104,20 @@ export function AdminAuthForm({
 
     try {
       const cred = await signInWithEmailAndPassword(auth, resolvedEmail, cleanPassword);
+      if (cred.user.email === BOOTSTRAPPED_ADMIN_EMAIL && !cred.user.emailVerified) {
+        try {
+          await sendEmailVerification(cred.user);
+        } catch {
+          // Ignore verification email rate limits
+        }
+        await signOut(auth);
+        setInfoMsg(
+          isVi
+            ? `Email quản trị (${cred.user.email}) chưa được xác minh. Hệ thống đã gửi liên kết xác minh tới hộp thư của bạn — vui lòng mở email bấm xác nhận rồi đăng nhập lại.`
+            : `Admin email (${cred.user.email}) is not verified yet. A verification link was sent to your inbox.`
+        );
+        return;
+      }
       const isCloudAdmin = await checkAdminStatus(cred.user);
       if (!isCloudAdmin) {
         await signOut(auth);
@@ -113,8 +134,8 @@ export function AdminAuthForm({
       if (code === 'auth/operation-not-allowed') {
         setErrorMsg(
           isVi
-            ? 'Đăng nhập Email/Mật khẩu chưa được bật trong Firebase Auth. Bạn có thể bấm nút "Đăng nhập bằng Google Quản trị" bên dưới để vào ngay.'
-            : 'Email/Password sign-in is not enabled in Firebase Auth. Please use Google Admin sign-in below.'
+            ? 'Đăng nhập Email/Mật khẩu chưa được bật trong Firebase Auth (Authentication → Sign-in method → Email/Password). Hãy bật phương thức này hoặc bấm nút "Đăng nhập bằng Google Quản trị" bên dưới.'
+            : 'Email/Password sign-in is not enabled in Firebase Auth. Enable it in Firebase Console or use Admin Google Sign-In below.'
         );
       } else if (
         code === 'auth/invalid-credential' ||
@@ -123,7 +144,7 @@ export function AdminAuthForm({
       ) {
         setErrorMsg(
           isVi
-            ? 'Sai tài khoản/email hoặc mật khẩu quản trị (hoặc tài khoản này chỉ đăng nhập qua Google).'
+            ? 'Sai tài khoản/email hoặc mật khẩu quản trị (hoặc tài khoản này chưa thiết lập mật khẩu — hãy bấm "Đặt / Quên mật khẩu?" hoặc dùng Google Quản trị).'
             : 'Invalid admin email or password.'
         );
       } else {
@@ -132,8 +153,45 @@ export function AdminAuthForm({
     }
   };
 
+  const handleAdminPasswordReset = async () => {
+    setErrorMsg('');
+    setInfoMsg('');
+    const resolvedEmail = resolveAdminEmailInput(username.trim(), BOOTSTRAPPED_ADMIN_EMAIL);
+    if (!resolvedEmail) {
+      setErrorMsg(
+        isVi
+          ? 'Nhập tài khoản quản trị (namduong) hoặc email quản trị trước.'
+          : 'Enter your admin username or email first.'
+      );
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await sendPasswordResetEmail(auth, resolvedEmail);
+      setInfoMsg(
+        isVi
+          ? `Đã gửi liên kết đặt/đổi mật khẩu quản trị tới ${resolvedEmail}.`
+          : `Password reset link sent to ${resolvedEmail}.`
+      );
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        setErrorMsg(
+          isVi
+            ? 'Phương thức Email/Password chưa được bật trong Firebase Console → Authentication → Sign-in method.'
+            : 'Email/Password sign-in is not enabled in Firebase Console.'
+        );
+      } else {
+        setErrorMsg(err instanceof Error ? err.message : 'Không thể gửi email đặt lại mật khẩu.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleGoogleAdminSignIn = async () => {
     setErrorMsg('');
+    setInfoMsg('');
     setGoogleLoading(true);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
@@ -150,13 +208,20 @@ export function AdminAuthForm({
       onCloudAdminAuthenticated?.(cred.user.displayName || cred.user.email || 'Admin');
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
       if (code === 'auth/popup-closed-by-user') {
         setErrorMsg(isVi ? 'Bạn đã đóng cửa sổ đăng nhập Google.' : 'Google sign-in popup closed.');
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMsg(
+          isVi
+            ? 'Trình duyệt đang chặn cửa sổ bật lên (pop-up). Vui lòng cho phép pop-up rồi thử lại.'
+            : 'Pop-up was blocked by browser.'
+        );
       } else if (code === 'auth/unauthorized-domain') {
         setErrorMsg(
           isVi
-            ? 'Tên miền này chưa được thêm vào Firebase Console -> Authentication -> Settings -> Authorized domains.'
-            : 'This domain is not in Firebase Authorized domains.'
+            ? `Tên miền "${host}" chưa được thêm vào Firebase Console → Authentication → Settings → Authorized domains.`
+            : `Domain "${host}" is not in Firebase Authorized domains.`
         );
       } else {
         setErrorMsg(err instanceof Error ? err.message : 'Không thể đăng nhập bằng Google.');
@@ -169,6 +234,7 @@ export function AdminAuthForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    setInfoMsg('');
 
     const cleanUsername = username.trim();
     if (cleanUsername.length < 3) {
@@ -287,12 +353,24 @@ export function AdminAuthForm({
         </div>
 
         <div>
-          <label
-            htmlFor="admin-password-input"
-            className="block text-xs font-semibold text-slate-700 mb-1"
-          >
-            {isVi ? 'Mật khẩu' : 'Password'}
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label
+              htmlFor="admin-password-input"
+              className="block text-xs font-semibold text-slate-700"
+            >
+              {isVi ? 'Mật khẩu' : 'Password'}
+            </label>
+            {authBackend === 'cloud' && (
+              <button
+                type="button"
+                disabled={submitting || googleLoading}
+                onClick={() => void handleAdminPasswordReset()}
+                className="text-[11px] font-semibold text-[#D44A1E] hover:underline disabled:opacity-60"
+              >
+                {isVi ? 'Đặt / Quên mật khẩu?' : 'Set / Reset password?'}
+              </button>
+            )}
+          </div>
           <div className="relative">
             <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -324,6 +402,13 @@ export function AdminAuthForm({
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {infoMsg && (
+          <div className="p-3 rounded-xl bg-[#FFF3EE] border border-[#F16334]/30 text-xs text-[#D44A1E] flex items-start gap-2">
+            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{infoMsg}</span>
           </div>
         )}
 

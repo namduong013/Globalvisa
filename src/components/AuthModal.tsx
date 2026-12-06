@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   updateProfile,
@@ -45,12 +46,61 @@ export function AuthModal({
       onClose();
     } catch (error) {
       const code = (error as { code?: string })?.code || '';
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
       if (code === 'auth/popup-closed-by-user') {
         setErrorMsg(isVi ? 'Bạn đã đóng cửa sổ đăng nhập Google.' : 'Google sign-in popup was closed.');
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMsg(
+          isVi
+            ? 'Trình duyệt đang chặn cửa sổ bật lên (pop-up). Vui lòng cho phép pop-up rồi thử lại.'
+            : 'Pop-up was blocked by your browser. Please allow pop-ups and try again.'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        setErrorMsg(
+          isVi
+            ? `Tên miền "${host}" chưa được cấp phép đăng nhập Google trong Firebase. Quản trị viên cần thêm "${host}" vào Firebase Console → Authentication → Settings → Authorized domains.`
+            : `Domain "${host}" is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.`
+        );
       } else {
         setErrorMsg(
           error instanceof Error ? error.message : 'Không thể đăng nhập bằng Google.'
         );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setErrorMsg(
+        isVi
+          ? 'Vui lòng nhập Email của bạn ở ô bên trên trước khi bấm Quên mật khẩu.'
+          : 'Please enter your email address above first.'
+      );
+      return;
+    }
+    setLoading(true);
+    setErrorMsg('');
+    setInfoMsg('');
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+      setInfoMsg(
+        isVi
+          ? `Đã gửi liên kết đặt lại mật khẩu tới ${cleanEmail}.`
+          : `Password reset email sent to ${cleanEmail}.`
+      );
+    } catch (error) {
+      const code = (error as { code?: string })?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        setErrorMsg(
+          isVi
+            ? 'Phương thức Email/Password chưa được bật trong Firebase Console.'
+            : 'Email/Password sign-in is not enabled in Firebase Console.'
+        );
+      } else {
+        setErrorMsg(error instanceof Error ? error.message : 'Không thể gửi email đặt lại mật khẩu.');
       }
     } finally {
       setLoading(false);
@@ -216,9 +266,21 @@ export function AuthModal({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="auth-password">
-              {isVi ? 'Mật khẩu' : 'Password'}
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-medium text-slate-700" htmlFor="auth-password">
+                {isVi ? 'Mật khẩu' : 'Password'}
+              </label>
+              {mode === 'login' && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void handlePasswordReset()}
+                  className="text-[11px] font-semibold text-[#D44A1E] hover:underline disabled:opacity-60"
+                >
+                  {isVi ? 'Quên mật khẩu?' : 'Forgot password?'}
+                </button>
+              )}
+            </div>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
