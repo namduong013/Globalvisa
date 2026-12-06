@@ -7,10 +7,10 @@ import {
   signOut,
 } from 'firebase/auth';
 import { AlertCircle, Eye, EyeOff, Lock, ShieldCheck, User as UserIcon } from 'lucide-react';
-import { auth, BOOTSTRAPPED_ADMIN_EMAIL, googleProvider } from '../lib/firebase';
+import { ADMIN_EMAILS, auth, BOOTSTRAPPED_ADMIN_EMAIL, googleProvider } from '../lib/firebase';
 import { checkAdminStatus } from '../lib/firebaseService';
 import type { Language } from '../types/visa';
-import { resolveAdminEmailInput } from '../utils/seoArticles';
+import { isAuthorizedAdminEmail, resolveAdminEmailInput } from '../utils/seoArticles';
 
 interface AdminStatusResponse {
   configured: boolean;
@@ -104,7 +104,7 @@ export function AdminAuthForm({
 
     try {
       const cred = await signInWithEmailAndPassword(auth, resolvedEmail, cleanPassword);
-      if (cred.user.email === BOOTSTRAPPED_ADMIN_EMAIL && !cred.user.emailVerified) {
+      if (isAuthorizedAdminEmail(cred.user.email, ADMIN_EMAILS) && !cred.user.emailVerified) {
         try {
           await sendEmailVerification(cred.user);
         } catch {

@@ -7,6 +7,7 @@ import {
   findRelatedProductIdForArticle,
   getVietnamClock,
   injectSeoMetaIntoHtml,
+  isAuthorizedAdminEmail,
   mergeAndSortArticles,
   normalizeGithubBranch,
   parseAppPath,
@@ -216,15 +217,25 @@ test('parseGithubRepoSlug & normalizeGithubBranch validate GitHub repository inp
   assert.equal(normalizeGithubBranch(''), 'main');
 });
 
-test('resolveAdminEmailInput resolves admin username alias or direct email cleanly', () => {
+test('resolveAdminEmailInput & isAuthorizedAdminEmail recognize both full admins cleanly', () => {
+  const admins = ['duong.nam@m.tugo.com.vn', '2govisa@gmail.com'];
   assert.equal(
     resolveAdminEmailInput('namduong', 'duong.nam@m.tugo.com.vn'),
     'duong.nam@m.tugo.com.vn'
+  );
+  assert.equal(
+    resolveAdminEmailInput('2govisa', 'duong.nam@m.tugo.com.vn'),
+    '2govisa@gmail.com'
   );
   assert.equal(
     resolveAdminEmailInput('Duong.Nam@m.tugo.com.vn ', 'duong.nam@m.tugo.com.vn'),
     'duong.nam@m.tugo.com.vn'
   );
   assert.equal(resolveAdminEmailInput('otheruser', 'duong.nam@m.tugo.com.vn'), '');
+
+  assert.equal(isAuthorizedAdminEmail('duong.nam@m.tugo.com.vn', admins), true);
+  assert.equal(isAuthorizedAdminEmail('2GOVISA@gmail.com', admins), true);
+  assert.equal(isAuthorizedAdminEmail('khach@gmail.com', admins), false);
+  assert.equal(isAuthorizedAdminEmail(null, admins), false);
 });
 

@@ -12,6 +12,10 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'duong.nam@m.tugo.com.vn';
+export const ADMIN_EMAILS: readonly string[] = [
+  'duong.nam@m.tugo.com.vn',
+  '2govisa@gmail.com',
+];
 
 export enum OperationType {
   CREATE = 'create',

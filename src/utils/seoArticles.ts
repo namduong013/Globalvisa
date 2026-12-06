@@ -585,13 +585,25 @@ export function resolveAdminEmailInput(
   usernameOrEmail: string,
   defaultAdminEmail: string
 ): string {
-  const cleaned = (usernameOrEmail || '').trim();
-  if (!cleaned || cleaned.toLowerCase() === 'namduong') {
+  const cleaned = (usernameOrEmail || '').trim().toLowerCase();
+  if (!cleaned || cleaned === 'namduong') {
     return defaultAdminEmail;
   }
+  if (cleaned === '2govisa') {
+    return '2govisa@gmail.com';
+  }
   if (cleaned.includes('@')) {
-    return cleaned.toLowerCase();
+    return cleaned;
   }
   return '';
+}
+
+export function isAuthorizedAdminEmail(
+  email: string | null | undefined,
+  allowedEmails: readonly string[]
+): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return allowedEmails.some((allowed) => allowed.trim().toLowerCase() === normalized);
 }
 

@@ -24,8 +24,9 @@ import type {
   VisaArticle,
   VisaProduct,
 } from '../types/visa';
+import { isAuthorizedAdminEmail } from '../utils/seoArticles';
 import {
-  BOOTSTRAPPED_ADMIN_EMAIL,
+  ADMIN_EMAILS,
   db,
   handleFirestoreError,
   OperationType,
@@ -45,12 +46,12 @@ function toIsoString(value: unknown): string {
 
 export function isUserAdmin(user: User | null): boolean {
   if (!user || !user.emailVerified) return false;
-  return user.email === BOOTSTRAPPED_ADMIN_EMAIL;
+  return isAuthorizedAdminEmail(user.email, ADMIN_EMAILS);
 }
 
 export async function checkAdminStatus(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
-  if (user.email === BOOTSTRAPPED_ADMIN_EMAIL) return true;
+  if (isAuthorizedAdminEmail(user.email, ADMIN_EMAILS)) return true;
   try {
     const snap = await getDoc(doc(db, 'admins', user.uid));
     return snap.exists();
